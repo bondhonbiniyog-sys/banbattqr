@@ -75,6 +75,41 @@ function createDefaultData(): BanbattStoreData {
       wall_active: true,
       google_translate_api_key: '',
       default_language: 'en',
+      wall_banner_bg: '#005D3F',
+      wall_banner_text: '#FFFFFF',
+      wall_page_bg: '#EEF1F5',
+      wall_left_card_bg: '#FFFFFF',
+      wall_left_title_color: '#0C2340',
+      wall_activity_bg: '#0C4F37',
+      wall_stat_color: '#F4C542',
+      wall_panel_bg: '#0C2340',
+      wall_comment_card_bg: '#FFFFFF',
+      wall_comment_card_text: '#0C2340',
+      wall_comment_author_color: '#005D3F',
+      wall_footer_bg: '#0C2340',
+      wall_footer_text_color: '#FFFFFF',
+      wall_banner_padding: 16,
+      wall_heading_size: 34,
+      wall_subtitle_size: 15,
+      wall_scan_title_size: 32,
+      wall_qr_size: 240,
+      wall_qr_caption_size: 12,
+      wall_stat_size: 36,
+      wall_comments_title_size: 28,
+      wall_comment_text_size: 22,
+      wall_comment_padding: 16,
+      wall_footer_size: 16,
+      wall_left_cols: 5,
+      wall_show_flag: true,
+      wall_heading_text: 'WELCOME TO BANBATT',
+      wall_subtitle_text: 'Explore our gallery • Download photos • Share your experience',
+      wall_scan_title: 'SCAN ME',
+      wall_qr_caption: 'SCAN THIS QR CODE WITH YOUR MOBILE PHONE',
+      wall_activity_title: 'LIVE ACTIVITY',
+      wall_visitors_label: 'UNIQUE VISITORS',
+      wall_comments_label: 'TOTAL COMMENTS',
+      wall_live_comments_title: 'LIVE COMMENTS',
+      wall_footer_text: 'BANBATT — SHARING MEMORIES TOGETHER',
     },
     languages: [
       {id: 'en', code: 'en', name: 'English', native_name: 'English', active: true, order: 1},
@@ -84,6 +119,7 @@ function createDefaultData(): BanbattStoreData {
     ],
     translations: [
       {id: 'welcome_text', key: 'welcome_text', en: 'WELCOME TO BANBATT', bn: 'ব্যানব্যাটে স্বাগতম', ar: 'مرحباً بكم في بانبات', zh: '欢迎来到 BANBATT'},
+      {id: 'welcome_subtitle', key: 'welcome_subtitle', en: 'WELCOME TO BANGLADESH', bn: 'বাংলাদেশে স্বাগতম', ar: 'مرحباً بكم في بنغلاديش', zh: '欢迎来到孟加拉国'},
       {id: 'people_joined', key: 'people_joined', en: 'People Joined', bn: 'জন যুক্ত হয়েছেন', ar: 'شخص انضم', zh: '人已加入'},
       {id: 'comments_label', key: 'comments_label', en: 'Comments', bn: 'টি মন্তব্য', ar: 'تعليقات', zh: '条评论'},
       {id: 'leave_comment', key: 'leave_comment', en: 'Leave a Live Comment', bn: 'লাইভ মন্তব্য লিখুন', ar: 'اترك تعليقاً مباشراً', zh: '发表实时评论'},
@@ -95,9 +131,13 @@ function createDefaultData(): BanbattStoreData {
       {id: 'blocked_word_error', key: 'blocked_word_error', en: 'Please keep comments respectful and appropriate.', bn: 'অনুগ্রহ করে শালীন ও উপযুক্ত মন্তব্য লিখুন।', ar: 'يرجى الحفاظ على احترام وملاءمة التعليقات.', zh: '请保持评论文明礼貌。'},
       {id: 'gallery_title', key: 'gallery_title', en: 'Event Photo Gallery', bn: 'অনুষ্ঠানের ছবির গ্যালারি', ar: 'معرض صور الفعالية', zh: '活动照片画廊'},
       {id: 'download_btn', key: 'download_btn', en: 'Download', bn: 'ডাউনলোড', ar: 'تحميل', zh: '下载'},
+      {id: 'modal_download_btn', key: 'modal_download_btn', en: 'Download Original', bn: 'মূল ছবি ডাউনলোড করুন', ar: 'تحميل الصورة الأصلية', zh: '下载原图'},
       {id: 'no_photos', key: 'no_photos', en: 'Photos will appear here shortly.', bn: 'শীঘ্রই এখানে ছবি যুক্ত হবে।', ar: 'ستظهر الصور هنا قريباً.', zh: '照片即将展示。'},
       {id: 'powered_by', key: 'powered_by', en: 'Powered by BANBATT', bn: 'সৌজন্যে: BANBATT', ar: 'بدعم من BANBATT', zh: '由 BANBATT 提供支持'},
+      {id: 'footer_wall_link', key: 'footer_wall_link', en: 'Live Wall', bn: 'লাইভ ওয়াল', ar: 'الشاشة المباشرة', zh: '实时大屏'},
+      {id: 'footer_admin_link', key: 'footer_admin_link', en: 'Admin Panel', bn: 'অ্যাডমিন প্যানেল', ar: 'لوحة الإدارة', zh: '管理后台'},
       {id: 'change_language', key: 'change_language', en: 'Language', bn: 'ভাষা', ar: 'اللغة', zh: '语言'},
+      {id: 'select_language_title', key: 'select_language_title', en: 'Select Your Language', bn: 'আপনার ভাষা নির্বাচন করুন', ar: 'اختر لغتك', zh: '选择您的语言'},
     ],
     photos: [
       {
@@ -214,10 +254,18 @@ async function readStore(kv: KVNamespaceLike): Promise<BanbattStoreData> {
   const existing = (await kv.get(KV_KEY, 'json')) as Partial<BanbattStoreData> | null;
   if (existing && typeof existing === 'object' && existing.settings) {
     const defaults = createDefaultData();
+    const existingTranslations = Array.isArray(existing.translations)
+      ? existing.translations
+      : defaults.translations;
+    const existingKeys = new Set(existingTranslations.map((t) => String(t.key || t.id || '')));
+    const mergedTranslations = [
+      ...existingTranslations,
+      ...defaults.translations.filter((d) => !existingKeys.has(String(d.key))),
+    ];
     return {
       settings: {...defaults.settings, ...existing.settings},
       languages: Array.isArray(existing.languages) ? existing.languages : defaults.languages,
-      translations: Array.isArray(existing.translations) ? existing.translations : defaults.translations,
+      translations: mergedTranslations,
       photos: Array.isArray(existing.photos) ? existing.photos : defaults.photos,
       comments: Array.isArray(existing.comments) ? existing.comments : defaults.comments,
       scans: Array.isArray(existing.scans) ? existing.scans : defaults.scans,

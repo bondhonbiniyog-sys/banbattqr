@@ -13,8 +13,16 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
-    <script src="https://cdn.tailwindcss.com"></script>
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <link rel="stylesheet" href="/src/index.css" />
     <style>
       body {
         font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Noto Naskh Arabic', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
@@ -77,7 +85,7 @@
 
           <button
             type="submit"
-            class="w-full min-h-[46px] rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110 active:scale-[0.99] transition-all shadow-sm"
+            class="btn-color-anim w-full min-h-[46px] rounded-full font-bold text-sm text-white shadow-sm"
           >
             Sign In to Dashboard
           </button>
@@ -164,6 +172,13 @@
             >
               <span>Theme &amp; Content</span>
             </button>
+            <button
+              type="button"
+              data-tab="wall"
+              class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
+            >
+              <span>Wall Display</span>
+            </button>
           </nav>
         </div>
 
@@ -230,6 +245,7 @@
             <button type="button" data-tab="photos" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Photos</button>
             <button type="button" data-tab="languages" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Languages</button>
             <button type="button" data-tab="theme" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Theme &amp; Content</button>
+            <button type="button" data-tab="wall" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Wall Display</button>
             <a href="/index.html" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200 flex items-center text-gray-700">Visitor Page</a>
             <a href="/wall.html" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200 flex items-center text-gray-700">Projector Wall</a>
             <button id="btn-logout-mobile" type="button" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left text-red-700 border border-red-200">Sign Out</button>
@@ -269,7 +285,7 @@
           <button
             id="btn-init-firestore"
             type="button"
-            class="min-h-[40px] px-5 py-2 rounded-full text-xs font-bold text-white bg-[#006a4e] hover:brightness-110 whitespace-nowrap shrink-0"
+            class="btn-emerald-anim min-h-[40px] px-5 py-2 rounded-full text-xs font-bold text-white whitespace-nowrap shrink-0"
           >
             Sync Data to Firestore
           </button>
@@ -453,7 +469,7 @@
                   <button
                     id="btn-save-photo"
                     type="submit"
-                    class="min-h-[46px] px-7 py-2.5 rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110 active:scale-95 transition-all whitespace-nowrap"
+                    class="btn-color-anim min-h-[46px] px-7 py-2.5 rounded-full font-bold text-sm text-white whitespace-nowrap"
                   >
                     Save &amp; Auto-Translate Photo
                   </button>
@@ -497,7 +513,7 @@
                 <button
                   id="btn-add-language"
                   type="submit"
-                  class="min-h-[44px] px-6 py-2.5 rounded-full font-bold text-sm text-white bg-[#006a4e] hover:brightness-110 active:scale-95 transition-all whitespace-nowrap shrink-0"
+                  class="btn-emerald-anim min-h-[44px] px-6 py-2.5 rounded-full font-bold text-sm text-white whitespace-nowrap shrink-0"
                 >
                   + Add &amp; Auto-Translate
                 </button>
@@ -529,7 +545,7 @@
                 <button
                   id="btn-save-translations"
                   type="button"
-                  class="min-h-[44px] px-6 py-2 rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110 transition-all"
+                  class="btn-color-anim min-h-[44px] px-6 py-2 rounded-full font-bold text-sm text-white"
                 >
                   Save Translation Changes
                 </button>
@@ -632,24 +648,75 @@
                   />
                 </div>
 
-                <div class="md:col-span-2 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <img
-                    id="set-logo-preview"
-                    src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
-                    alt="Logo Preview"
-                    referrerpolicy="no-referrer"
-                    class="w-16 h-16 rounded-full object-cover border border-gray-200 bg-white shrink-0"
-                  />
-                  <div class="flex-1 w-full">
-                    <label for="set-logo-url" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                      Logo URL (Cloudinary URL)
-                    </label>
-                    <input
-                      id="set-logo-url"
-                      type="text"
-                      placeholder="https://res.cloudinary.com/.../logo.png"
-                      class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                <div class="md:col-span-2 p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-3">
+                  <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <img
+                      id="set-logo-preview"
+                      src="/src/assets/images/banbatt_emblem_logo_1797008020404.jpg"
+                      alt="Logo Preview"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      class="w-16 h-16 rounded-full object-cover border border-gray-200 bg-white shrink-0"
                     />
+                    <div class="flex-1 w-full">
+                      <label for="set-logo-url" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Header Logo URL (Cloudinary URL)
+                      </label>
+                      <input
+                        id="set-logo-url"
+                        type="text"
+                        placeholder="https://res.cloudinary.com/.../logo.png"
+                        class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]"
+                      />
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1">
+                      <label for="logo-file-input" class="block text-xs font-semibold text-gray-700 mb-1">
+                        Direct Upload Header Logo to Cloudinary
+                      </label>
+                      <input
+                        id="logo-file-input"
+                        type="file"
+                        accept="image/*"
+                        class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#006a4e] file:text-white hover:file:brightness-110"
+                      />
+                    </div>
+                    <p id="logo-upload-status" class="text-xs font-medium text-gray-500"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Edit 1st Page, Header, Cards & Footer Texts -->
+              <div class="pt-4 border-t border-gray-200 space-y-4">
+                <div>
+                  <h4 class="text-sm font-bold text-gray-900">1st Page, Header, Comment Card, Gallery &amp; Footer Text (Default / English)</h4>
+                  <p class="text-xs text-gray-500">Edit all visitor page texts directly here (use Languages tab for Bangla / Arabic / Chinese versions)</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label for="set-welcome-subtitle" class="block text-xs font-semibold text-gray-700 mb-1">1st Page Welcome Subtitle</label>
+                    <input id="set-welcome-subtitle" type="text" maxlength="100" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="set-leave-comment-text" class="block text-xs font-semibold text-gray-700 mb-1">Comment Card Heading</label>
+                    <input id="set-leave-comment-text" type="text" maxlength="100" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="set-send-comment-text" class="block text-xs font-semibold text-gray-700 mb-1">Send Comment Button Text</label>
+                    <input id="set-send-comment-text" type="text" maxlength="60" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="set-gallery-title-text" class="block text-xs font-semibold text-gray-700 mb-1">Gallery Section Heading</label>
+                    <input id="set-gallery-title-text" type="text" maxlength="80" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="set-download-btn-text" class="block text-xs font-semibold text-gray-700 mb-1">Photo Card Download Button</label>
+                    <input id="set-download-btn-text" type="text" maxlength="60" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="set-powered-by-text" class="block text-xs font-semibold text-gray-700 mb-1">Footer Text</label>
+                    <input id="set-powered-by-text" type="text" maxlength="100" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
                   </div>
                 </div>
               </div>
@@ -677,9 +744,263 @@
                 <button
                   id="btn-save-settings"
                   type="submit"
-                  class="min-h-[46px] px-8 py-2.5 rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110 active:scale-95 transition-all"
+                  class="btn-color-anim min-h-[46px] px-8 py-2.5 rounded-full font-bold text-sm text-white"
                 >
                   Save Theme &amp; Content
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- TAB: WALL DISPLAY EDITOR (/wall.html) -->
+          <section id="tab-wall" class="tab-panel hidden">
+            <form id="wall-settings-form" class="bg-white rounded-2xl border border-gray-200 p-6 space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+                <div>
+                  <h3 class="text-base font-bold text-gray-900">Projector Wall Customization (banbattqr.pages.dev/wall)</h3>
+                  <p class="text-xs text-gray-500">Resize every section, adjust QR size, change all colors, and edit all wall texts live</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a
+                    href="/wall.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="min-h-[40px] px-4 py-2 rounded-full text-xs font-bold text-[#006a4e] border border-[#006a4e] hover:bg-emerald-50 flex items-center whitespace-nowrap"
+                  >
+                    Preview Wall →
+                  </a>
+                  <button
+                    id="btn-reset-wall"
+                    type="button"
+                    class="min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold text-gray-700 border border-gray-300 hover:bg-gray-50 whitespace-nowrap"
+                  >
+                    Reset Wall Defaults
+                  </button>
+                </div>
+              </div>
+
+              <!-- Layout & Dimensions Sliders -->
+              <div class="space-y-4">
+                <h4 class="text-sm font-bold text-gray-900">Layout, Sizes &amp; Proportions</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <label for="wall-left-cols" class="block text-xs font-semibold text-gray-800 mb-1.5">Left QR Panel Width vs Right Comments Panel</label>
+                    <select id="wall-left-cols" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-gray-300 text-sm bg-white">
+                      <option value="4">Compact QR (33% Left / 67% Comments)</option>
+                      <option value="5">Balanced Default (42% Left / 58% Comments)</option>
+                      <option value="6">Wide QR (50% Left / 50% Comments)</option>
+                    </select>
+                  </div>
+
+                  <label class="p-3.5 rounded-xl border border-gray-200 flex items-center justify-between cursor-pointer">
+                    <div>
+                      <span class="block text-xs font-bold text-gray-900">Show Flag Icon in Wall Header</span>
+                      <span class="block text-xs text-gray-500">Toggle top banner Bangladesh flag emblem</span>
+                    </div>
+                    <input id="wall-show-flag" type="checkbox" class="w-5 h-5 accent-[#006a4e]" />
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-qr-size">QR Code Size</label>
+                      <span id="val-wall-qr-size" class="font-mono text-[#006a4e]">240px</span>
+                    </div>
+                    <input id="wall-qr-size" type="range" min="140" max="380" step="10" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-banner-padding">Top Banner Height Padding</label>
+                      <span id="val-wall-banner-padding" class="font-mono text-[#006a4e]">16px</span>
+                    </div>
+                    <input id="wall-banner-padding" type="range" min="8" max="40" step="2" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-heading-size">Banner Heading Size</label>
+                      <span id="val-wall-heading-size" class="font-mono text-[#006a4e]">34px</span>
+                    </div>
+                    <input id="wall-heading-size" type="range" min="20" max="64" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-subtitle-size">Banner Subtitle Size</label>
+                      <span id="val-wall-subtitle-size" class="font-mono text-[#006a4e]">15px</span>
+                    </div>
+                    <input id="wall-subtitle-size" type="range" min="11" max="28" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-scan-title-size">"SCAN ME" Title Size</label>
+                      <span id="val-wall-scan-title-size" class="font-mono text-[#006a4e]">32px</span>
+                    </div>
+                    <input id="wall-scan-title-size" type="range" min="18" max="56" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-qr-caption-size">QR Caption Size</label>
+                      <span id="val-wall-qr-caption-size" class="font-mono text-[#006a4e]">12px</span>
+                    </div>
+                    <input id="wall-qr-caption-size" type="range" min="10" max="22" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-stat-size">Counter Number Size</label>
+                      <span id="val-wall-stat-size" class="font-mono text-[#006a4e]">36px</span>
+                    </div>
+                    <input id="wall-stat-size" type="range" min="24" max="72" step="2" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-comments-title-size">Comments Title Size</label>
+                      <span id="val-wall-comments-title-size" class="font-mono text-[#006a4e]">28px</span>
+                    </div>
+                    <input id="wall-comments-title-size" type="range" min="18" max="48" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-comment-text-size">Comment Card Text Size</label>
+                      <span id="val-wall-comment-text-size" class="font-mono text-[#006a4e]">22px</span>
+                    </div>
+                    <input id="wall-comment-text-size" type="range" min="14" max="38" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-comment-padding">Comment Card Padding</label>
+                      <span id="val-wall-comment-padding" class="font-mono text-[#006a4e]">16px</span>
+                    </div>
+                    <input id="wall-comment-padding" type="range" min="10" max="32" step="2" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="wall-footer-size">Footer Text Size</label>
+                      <span id="val-wall-footer-size" class="font-mono text-[#006a4e]">16px</span>
+                    </div>
+                    <input id="wall-footer-size" type="range" min="12" max="28" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wall Colors -->
+              <div class="pt-4 border-t border-gray-200 space-y-4">
+                <h4 class="text-sm font-bold text-gray-900">Wall Colors</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-banner-bg" class="block text-xs font-semibold text-gray-800">Banner &amp; QR Frame</label><span id="hex-wall-banner-bg" class="text-xs font-mono text-gray-500">#005D3F</span></div>
+                    <input id="wall-banner-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-banner-text" class="block text-xs font-semibold text-gray-800">Banner Text Color</label><span id="hex-wall-banner-text" class="text-xs font-mono text-gray-500">#FFFFFF</span></div>
+                    <input id="wall-banner-text" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-page-bg" class="block text-xs font-semibold text-gray-800">Page Background</label><span id="hex-wall-page-bg" class="text-xs font-mono text-gray-500">#EEF1F5</span></div>
+                    <input id="wall-page-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-left-card-bg" class="block text-xs font-semibold text-gray-800">Left QR Card Bg</label><span id="hex-wall-left-card-bg" class="text-xs font-mono text-gray-500">#FFFFFF</span></div>
+                    <input id="wall-left-card-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-left-title-color" class="block text-xs font-semibold text-gray-800">"SCAN ME" Color</label><span id="hex-wall-left-title-color" class="text-xs font-mono text-gray-500">#0C2340</span></div>
+                    <input id="wall-left-title-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-activity-bg" class="block text-xs font-semibold text-gray-800">Live Activity Box Bg</label><span id="hex-wall-activity-bg" class="text-xs font-mono text-gray-500">#0C4F37</span></div>
+                    <input id="wall-activity-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-stat-color" class="block text-xs font-semibold text-gray-800">Stat Number Color</label><span id="hex-wall-stat-color" class="text-xs font-mono text-gray-500">#F4C542</span></div>
+                    <input id="wall-stat-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-panel-bg" class="block text-xs font-semibold text-gray-800">Comments Panel Bg</label><span id="hex-wall-panel-bg" class="text-xs font-mono text-gray-500">#0C2340</span></div>
+                    <input id="wall-panel-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-comment-card-bg" class="block text-xs font-semibold text-gray-800">Comment Card Bg</label><span id="hex-wall-comment-card-bg" class="text-xs font-mono text-gray-500">#FFFFFF</span></div>
+                    <input id="wall-comment-card-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-comment-card-text" class="block text-xs font-semibold text-gray-800">Comment Text Color</label><span id="hex-wall-comment-card-text" class="text-xs font-mono text-gray-500">#0C2340</span></div>
+                    <input id="wall-comment-card-text" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-comment-author-color" class="block text-xs font-semibold text-gray-800">Author Name Color</label><span id="hex-wall-comment-author-color" class="text-xs font-mono text-gray-500">#005D3F</span></div>
+                    <input id="wall-comment-author-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-footer-bg" class="block text-xs font-semibold text-gray-800">Footer Bg Color</label><span id="hex-wall-footer-bg" class="text-xs font-mono text-gray-500">#0C2340</span></div>
+                    <input id="wall-footer-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="wall-footer-text-color" class="block text-xs font-semibold text-gray-800">Footer Text Color</label><span id="hex-wall-footer-text-color" class="text-xs font-mono text-gray-500">#FFFFFF</span></div>
+                    <input id="wall-footer-text-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wall Texts -->
+              <div class="pt-4 border-t border-gray-200 space-y-4">
+                <h4 class="text-sm font-bold text-gray-900">Wall Texts</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label for="wall-heading-text" class="block text-xs font-semibold text-gray-700 mb-1">Banner Heading</label>
+                    <input id="wall-heading-text" type="text" maxlength="100" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="wall-subtitle-text" class="block text-xs font-semibold text-gray-700 mb-1">Banner Subtitle</label>
+                    <input id="wall-subtitle-text" type="text" maxlength="140" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="wall-scan-title" class="block text-xs font-semibold text-gray-700 mb-1">QR Section Heading</label>
+                    <input id="wall-scan-title" type="text" maxlength="60" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="wall-qr-caption" class="block text-xs font-semibold text-gray-700 mb-1">QR Box Caption</label>
+                    <input id="wall-qr-caption" type="text" maxlength="100" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="wall-activity-title" class="block text-xs font-semibold text-gray-700 mb-1">Activity Badge Label</label>
+                    <input id="wall-activity-title" type="text" maxlength="60" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="wall-visitors-label" class="block text-xs font-semibold text-gray-700 mb-1">Visitors Stat Label</label>
+                    <input id="wall-visitors-label" type="text" maxlength="60" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="wall-comments-label" class="block text-xs font-semibold text-gray-700 mb-1">Comments Stat Label</label>
+                    <input id="wall-comments-label" type="text" maxlength="60" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div>
+                    <label for="wall-live-comments-title" class="block text-xs font-semibold text-gray-700 mb-1">Right Panel Heading</label>
+                    <input id="wall-live-comments-title" type="text" maxlength="60" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label for="wall-footer-text" class="block text-xs font-semibold text-gray-700 mb-1">Bottom Footer Text</label>
+                    <input id="wall-footer-text" type="text" maxlength="120" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#006a4e]" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-gray-200 flex justify-end">
+                <button
+                  id="btn-save-wall-settings"
+                  type="submit"
+                  class="btn-color-anim min-h-[46px] px-8 py-2.5 rounded-full font-bold text-sm text-white"
+                >
+                  Save Wall Display Settings
                 </button>
               </div>
             </form>
@@ -731,7 +1052,7 @@
             </button>
             <button
               type="submit"
-              class="min-h-[44px] px-6 py-2 rounded-full font-bold text-sm text-white bg-[#f42a41] hover:brightness-110"
+              class="btn-color-anim min-h-[44px] px-6 py-2 rounded-full font-bold text-sm text-white"
             >
               Save Changes
             </button>
@@ -938,7 +1259,42 @@
         flag_animation: true,
         wall_active: true,
         google_translate_api_key: "",
-        default_language: "en"
+        default_language: "en",
+        wall_banner_bg: "#005D3F",
+        wall_banner_text: "#FFFFFF",
+        wall_page_bg: "#EEF1F5",
+        wall_left_card_bg: "#FFFFFF",
+        wall_left_title_color: "#0C2340",
+        wall_activity_bg: "#0C4F37",
+        wall_stat_color: "#F4C542",
+        wall_panel_bg: "#0C2340",
+        wall_comment_card_bg: "#FFFFFF",
+        wall_comment_card_text: "#0C2340",
+        wall_comment_author_color: "#005D3F",
+        wall_footer_bg: "#0C2340",
+        wall_footer_text_color: "#FFFFFF",
+        wall_banner_padding: 16,
+        wall_heading_size: 34,
+        wall_subtitle_size: 15,
+        wall_scan_title_size: 32,
+        wall_qr_size: 240,
+        wall_qr_caption_size: 12,
+        wall_stat_size: 36,
+        wall_comments_title_size: 28,
+        wall_comment_text_size: 22,
+        wall_comment_padding: 16,
+        wall_footer_size: 16,
+        wall_left_cols: 5,
+        wall_show_flag: true,
+        wall_heading_text: "WELCOME TO BANBATT",
+        wall_subtitle_text: "Explore our gallery • Download photos • Share your experience",
+        wall_scan_title: "SCAN ME",
+        wall_qr_caption: "SCAN THIS QR CODE WITH YOUR MOBILE PHONE",
+        wall_activity_title: "LIVE ACTIVITY",
+        wall_visitors_label: "UNIQUE VISITORS",
+        wall_comments_label: "TOTAL COMMENTS",
+        wall_live_comments_title: "LIVE COMMENTS",
+        wall_footer_text: "BANBATT — SHARING MEMORIES TOGETHER"
       };
 
       const DEFAULT_LANGUAGES = [
@@ -950,6 +1306,7 @@
 
       const DEFAULT_TRANSLATIONS = [
         { id: "welcome_text", key: "welcome_text", en: "WELCOME TO BANBATT", bn: "ব্যানব্যাটে স্বাগতম", ar: "مرحباً بكم في بانبات", zh: "欢迎来到 BANBATT" },
+        { id: "welcome_subtitle", key: "welcome_subtitle", en: "WELCOME TO BANGLADESH", bn: "বাংলাদেশে স্বাগতম", ar: "مرحباً بكم في بنغلاديش", zh: "欢迎来到孟加拉国" },
         { id: "people_joined", key: "people_joined", en: "People Joined", bn: "জন যুক্ত হয়েছেন", ar: "شخص انضم", zh: "人已加入" },
         { id: "comments_label", key: "comments_label", en: "Comments", bn: "টি মন্তব্য", ar: "تعليقات", zh: "条评论" },
         { id: "leave_comment", key: "leave_comment", en: "Leave a Live Comment", bn: "লাইভ মন্তব্য লিখুন", ar: "اترك تعليقاً مباشراً", zh: "发表实时评论" },
@@ -961,9 +1318,13 @@
         { id: "blocked_word_error", key: "blocked_word_error", en: "Please keep comments respectful and appropriate.", bn: "অনুগ্রহ করে শালীন ও উপযুক্ত মন্তব্য লিখুন।", ar: "يرجى الحفاظ على احترام وملاءمة التعليقات.", zh: "请保持评论文明礼貌。" },
         { id: "gallery_title", key: "gallery_title", en: "Event Photo Gallery", bn: "অনুষ্ঠানের ছবির গ্যালারি", ar: "معرض صور الفعالية", zh: "活动照片画廊" },
         { id: "download_btn", key: "download_btn", en: "Download", bn: "ডাউনলোড", ar: "تحميل", zh: "下载" },
+        { id: "modal_download_btn", key: "modal_download_btn", en: "Download Original", bn: "মূল ছবি ডাউনলোড করুন", ar: "تحميل الصورة الأصلية", zh: "下载原图" },
         { id: "no_photos", key: "no_photos", en: "Photos will appear here shortly.", bn: "শীঘ্রই এখানে ছবি যুক্ত হবে।", ar: "ستظهر الصور هنا قريباً.", zh: "照片即将展示。" },
         { id: "powered_by", key: "powered_by", en: "Powered by BANBATT", bn: "সৌজন্যে: BANBATT", ar: "بدعم من BANBATT", zh: "由 BANBATT 提供支持" },
-        { id: "change_language", key: "change_language", en: "Language", bn: "ভাষা", ar: "اللغة", zh: "语言" }
+        { id: "footer_wall_link", key: "footer_wall_link", en: "Live Wall", bn: "লাইভ ওয়াল", ar: "الشاشة المباشرة", zh: "实时大屏" },
+        { id: "footer_admin_link", key: "footer_admin_link", en: "Admin Panel", bn: "অ্যাডমিন প্যানেল", ar: "لوحة الإدارة", zh: "管理后台" },
+        { id: "change_language", key: "change_language", en: "Language", bn: "ভাষা", ar: "اللغة", zh: "语言" },
+        { id: "select_language_title", key: "select_language_title", en: "Select Your Language", bn: "আপনার ভাষা নির্বাচন করুন", ar: "اختر لغتك", zh: "选择您的语言" }
       ];
 
       const isFirebaseConfigured =
@@ -1042,6 +1403,15 @@
         if (syncChannel) syncChannel.postMessage({ type: "sync", collection: col, ts: Date.now() });
       }
 
+      function mergeTranslations(list) {
+        const incoming = Array.isArray(list) ? list : [];
+        const keys = new Set(incoming.map((t) => String(t.key || t.id || "")));
+        return [
+          ...incoming,
+          ...DEFAULT_TRANSLATIONS.filter((d) => !keys.has(String(d.key)))
+        ];
+      }
+
       function applyStoreSnapshot(data) {
         if (!data || typeof data !== "object") return;
         if (data.settings) {
@@ -1053,7 +1423,7 @@
           writeLocal("languages", state.languages);
         }
         if (Array.isArray(data.translations) && data.translations.length > 0) {
-          state.translations = data.translations;
+          state.translations = mergeTranslations(data.translations);
           writeLocal("translations", state.translations);
         }
         if (Array.isArray(data.photos)) {
@@ -1224,7 +1594,8 @@
           comments: "Comment Moderation",
           photos: "Photo Upload & Gallery",
           languages: "Language Manager",
-          theme: "Theme & Content Editor"
+          theme: "Theme & Content Editor",
+          wall: "Wall Display Editor"
         };
         document.getElementById("top-breadcrumb").textContent = titles[tabName] || "Dashboard";
         document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
@@ -1463,11 +1834,10 @@
           });
         });
 
-        // Translations editor language selector
+        // Translations editor language selector (allow editing all languages including English)
         const editSelect = document.getElementById("translation-edit-lang");
-        const nonEn = sorted.filter((l) => l.code !== "en");
-        if (nonEn.length > 0 && !nonEn.some((l) => l.code === state.selectedEditLang)) {
-          state.selectedEditLang = nonEn[0].code;
+        if (sorted.length > 0 && !sorted.some((l) => l.code === state.selectedEditLang)) {
+          state.selectedEditLang = sorted[0].code;
         }
         editSelect.innerHTML = sorted
           .map(
@@ -1484,7 +1854,8 @@
       function renderTranslationsEditor() {
         const langCode = state.selectedEditLang || "bn";
         const container = document.getElementById("translations-editor-list");
-        container.innerHTML = state.translations
+        const rows = mergeTranslations(state.translations);
+        container.innerHTML = rows
           .map(
             (row) => `
           <div class="px-6 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
@@ -1504,8 +1875,13 @@
           .join("");
       }
 
+      function getTransEn(key, fallback) {
+        const row = state.translations.find((t) => (t.key || t.id) === key);
+        return (row && row.en) || fallback;
+      }
+
       function populateSettingsForm() {
-        const s = state.settings;
+        const s = { ...DEFAULT_SETTINGS, ...state.settings };
         const colorPairs = [
           ["set-header-color", "hex-header-color", s.header_color || "#006A4E"],
           ["set-header-text-color", "hex-header-text-color", s.header_text_color || "#FFFFFF"],
@@ -1520,7 +1896,14 @@
           document.getElementById(hexId).textContent = val.toUpperCase();
         }
 
-        document.getElementById("set-welcome-text").value = s.welcome_text || "WELCOME TO BANBATT";
+        document.getElementById("set-welcome-text").value = s.welcome_text || getTransEn("welcome_text", "WELCOME TO BANBATT");
+        document.getElementById("set-welcome-subtitle").value = getTransEn("welcome_subtitle", "WELCOME TO BANGLADESH");
+        document.getElementById("set-leave-comment-text").value = getTransEn("leave_comment", "Leave a Live Comment");
+        document.getElementById("set-send-comment-text").value = getTransEn("send_comment", "Send Comment");
+        document.getElementById("set-gallery-title-text").value = getTransEn("gallery_title", "Event Photo Gallery");
+        document.getElementById("set-download-btn-text").value = getTransEn("download_btn", "Download");
+        document.getElementById("set-powered-by-text").value = getTransEn("powered_by", "Powered by BANBATT");
+
         document.getElementById("set-translate-key").value = s.google_translate_api_key || "";
         document.getElementById("set-logo-url").value = s.logo_url || DEFAULT_LOGO;
         document.getElementById("set-logo-preview").src = s.logo_url || DEFAULT_LOGO;
@@ -1529,12 +1912,70 @@
         document.getElementById("set-wall-active").checked = s.wall_active !== false;
       }
 
+      const WALL_RANGE_FIELDS = [
+        ["wall-qr-size", "val-wall-qr-size", "wall_qr_size", 240],
+        ["wall-banner-padding", "val-wall-banner-padding", "wall_banner_padding", 16],
+        ["wall-heading-size", "val-wall-heading-size", "wall_heading_size", 34],
+        ["wall-subtitle-size", "val-wall-subtitle-size", "wall_subtitle_size", 15],
+        ["wall-scan-title-size", "val-wall-scan-title-size", "wall_scan_title_size", 32],
+        ["wall-qr-caption-size", "val-wall-qr-caption-size", "wall_qr_caption_size", 12],
+        ["wall-stat-size", "val-wall-stat-size", "wall_stat_size", 36],
+        ["wall-comments-title-size", "val-wall-comments-title-size", "wall_comments_title_size", 28],
+        ["wall-comment-text-size", "val-wall-comment-text-size", "wall_comment_text_size", 22],
+        ["wall-comment-padding", "val-wall-comment-padding", "wall_comment_padding", 16],
+        ["wall-footer-size", "val-wall-footer-size", "wall_footer_size", 16]
+      ];
+
+      const WALL_COLOR_FIELDS = [
+        ["wall-banner-bg", "hex-wall-banner-bg", "wall_banner_bg", "#005D3F"],
+        ["wall-banner-text", "hex-wall-banner-text", "wall_banner_text", "#FFFFFF"],
+        ["wall-page-bg", "hex-wall-page-bg", "wall_page_bg", "#EEF1F5"],
+        ["wall-left-card-bg", "hex-wall-left-card-bg", "wall_left_card_bg", "#FFFFFF"],
+        ["wall-left-title-color", "hex-wall-left-title-color", "wall_left_title_color", "#0C2340"],
+        ["wall-activity-bg", "hex-wall-activity-bg", "wall_activity_bg", "#0C4F37"],
+        ["wall-stat-color", "hex-wall-stat-color", "wall_stat_color", "#F4C542"],
+        ["wall-panel-bg", "hex-wall-panel-bg", "wall_panel_bg", "#0C2340"],
+        ["wall-comment-card-bg", "hex-wall-comment-card-bg", "wall_comment_card_bg", "#FFFFFF"],
+        ["wall-comment-card-text", "hex-wall-comment-card-text", "wall_comment_card_text", "#0C2340"],
+        ["wall-comment-author-color", "hex-wall-comment-author-color", "wall_comment_author_color", "#005D3F"],
+        ["wall-footer-bg", "hex-wall-footer-bg", "wall_footer_bg", "#0C2340"],
+        ["wall-footer-text-color", "hex-wall-footer-text-color", "wall_footer_text_color", "#FFFFFF"]
+      ];
+
+      function populateWallForm() {
+        const s = { ...DEFAULT_SETTINGS, ...state.settings };
+        document.getElementById("wall-left-cols").value = String(s.wall_left_cols || 5);
+        document.getElementById("wall-show-flag").checked = s.wall_show_flag !== false;
+
+        for (const [id, valId, key, def] of WALL_RANGE_FIELDS) {
+          const val = Number(s[key]) || def;
+          document.getElementById(id).value = String(val);
+          document.getElementById(valId).textContent = `${val}px`;
+        }
+        for (const [id, hexId, key, def] of WALL_COLOR_FIELDS) {
+          const val = s[key] || def;
+          document.getElementById(id).value = val;
+          document.getElementById(hexId).textContent = val.toUpperCase();
+        }
+
+        document.getElementById("wall-heading-text").value = s.wall_heading_text || s.welcome_text || "WELCOME TO BANBATT";
+        document.getElementById("wall-subtitle-text").value = s.wall_subtitle_text || DEFAULT_SETTINGS.wall_subtitle_text;
+        document.getElementById("wall-scan-title").value = s.wall_scan_title || DEFAULT_SETTINGS.wall_scan_title;
+        document.getElementById("wall-qr-caption").value = s.wall_qr_caption || DEFAULT_SETTINGS.wall_qr_caption;
+        document.getElementById("wall-activity-title").value = s.wall_activity_title || DEFAULT_SETTINGS.wall_activity_title;
+        document.getElementById("wall-visitors-label").value = s.wall_visitors_label || DEFAULT_SETTINGS.wall_visitors_label;
+        document.getElementById("wall-comments-label").value = s.wall_comments_label || DEFAULT_SETTINGS.wall_comments_label;
+        document.getElementById("wall-live-comments-title").value = s.wall_live_comments_title || DEFAULT_SETTINGS.wall_live_comments_title;
+        document.getElementById("wall-footer-text").value = s.wall_footer_text || DEFAULT_SETTINGS.wall_footer_text;
+      }
+
       function renderAll() {
         renderOverviewAndKpis();
         renderCommentsTab();
         renderPhotosTab();
         renderLanguagesTab();
         populateSettingsForm();
+        populateWallForm();
       }
 
       // -----------------------------------------------------------------------
@@ -1869,17 +2310,16 @@
         badge.className = "text-[11px] font-semibold text-emerald-700";
       }
 
-      document.getElementById("cld-file-input").addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const cloudNameInput = document.getElementById("cld-cloud-name").value.trim();
-        const presetInput = document.getElementById("cld-upload-preset").value.trim();
+      async function uploadImageToCloudinary(file, statusEl) {
+        const cloudNameInput = document.getElementById("cld-cloud-name")?.value.trim() || "";
+        const presetInput = document.getElementById("cld-upload-preset")?.value.trim() || "";
         const cloudName = cloudNameInput || cldInjected.cloudName || "";
         const preset = presetInput || cldInjected.uploadPreset || "";
-        const statusEl = document.getElementById("cld-upload-status");
 
-        statusEl.textContent = "Uploading to Cloudinary...";
-        statusEl.className = "text-xs text-gray-600";
+        if (statusEl) {
+          statusEl.textContent = "Uploading to Cloudinary...";
+          statusEl.className = "text-xs text-gray-600";
+        }
 
         async function uploadUnsigned(targetCloud, targetPreset) {
           const formData = new FormData();
@@ -1922,7 +2362,6 @@
             try {
               secureUrl = await uploadUnsigned(cloudName, preset);
             } catch (unsignedErr) {
-              // Fallback to secure Cloudflare signed upload if available
               try {
                 secureUrl = await uploadSigned();
               } catch {
@@ -1933,15 +2372,49 @@
             secureUrl = await uploadSigned();
           }
 
+          if (statusEl) {
+            statusEl.textContent = "Uploaded to Cloudinary!";
+            statusEl.className = "text-xs text-emerald-700 font-semibold";
+          }
+          return secureUrl;
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent =
+              "Upload error: " +
+              (err.message || "Configure Cloudinary variables in Cloudflare or paste URL.");
+            statusEl.className = "text-xs text-red-600";
+          }
+          throw err;
+        }
+      }
+
+      document.getElementById("cld-file-input").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const statusEl = document.getElementById("cld-upload-status");
+        try {
+          const secureUrl = await uploadImageToCloudinary(file, statusEl);
           document.getElementById("photo-url").value = secureUrl;
           document.getElementById("photo-url").dispatchEvent(new Event("input"));
-          statusEl.textContent = "Uploaded to Cloudinary!";
-          statusEl.className = "text-xs text-emerald-700 font-semibold";
+        } catch {
+          // Status message already displayed
+        }
+      });
+
+      document.getElementById("logo-file-input").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const statusEl = document.getElementById("logo-upload-status");
+        try {
+          const secureUrl = await uploadImageToCloudinary(file, statusEl);
+          document.getElementById("set-logo-url").value = secureUrl;
+          document.getElementById("set-logo-preview").src = secureUrl;
+          document.getElementById("admin-sidebar-logo").src = secureUrl;
+          await saveSettings({ logo_url: secureUrl });
+          statusEl.textContent = "Logo uploaded & saved live!";
+          showToast("Header logo uploaded to Cloudinary and saved!");
         } catch (err) {
-          statusEl.textContent =
-            "Upload skipped/error: " +
-            (err.message || "Enter Cloud Name + Unsigned Preset, or paste Cloudinary URL above.");
-          statusEl.className = "text-xs text-red-600";
+          showToast("Logo upload failed: " + (err.message || "Check Cloudinary setup"), "error");
         }
       });
 
@@ -2301,7 +2774,8 @@
 
           await saveSettings(newSettings);
 
-          // Auto-translate updated Welcome Text into all active languages
+          // Update English base texts + auto-translate updated Welcome Text
+          state.translations = mergeTranslations(state.translations);
           const welcomeRow = state.translations.find((t) => t.key === "welcome_text") || {
             id: "welcome_text",
             key: "welcome_text"
@@ -2312,13 +2786,26 @@
             welcomeRow[lang.code] = await translateText(welcomeText, lang.code);
           }
 
-          state.translations = state.translations.some((t) => t.key === "welcome_text")
-            ? state.translations.map((t) => (t.key === "welcome_text" ? welcomeRow : t))
-            : [...state.translations, welcomeRow];
+          const enUpdates = {
+            welcome_text: welcomeText,
+            welcome_subtitle: document.getElementById("set-welcome-subtitle").value.trim() || "WELCOME TO BANGLADESH",
+            leave_comment: document.getElementById("set-leave-comment-text").value.trim() || "Leave a Live Comment",
+            send_comment: document.getElementById("set-send-comment-text").value.trim() || "Send Comment",
+            gallery_title: document.getElementById("set-gallery-title-text").value.trim() || "Event Photo Gallery",
+            download_btn: document.getElementById("set-download-btn-text").value.trim() || "Download",
+            powered_by: document.getElementById("set-powered-by-text").value.trim() || "Powered by BANBATT"
+          };
+
+          state.translations = state.translations.map((t) => {
+            if (t.key === "welcome_text") return welcomeRow;
+            if (enUpdates[t.key]) return { ...t, en: enUpdates[t.key] };
+            return t;
+          });
 
           let savedRemotely = false;
           if (state.kvActive) {
             await postKvStore("save_translation_row", { row: welcomeRow });
+            await postKvStore("save_translations", { langCode: "en", map: enUpdates });
             savedRemotely = true;
           }
 
@@ -2326,10 +2813,13 @@
             try {
               const { doc, setDoc } = fbContext.fs;
               await setDoc(doc(fbContext.db, "translations", "welcome_text"), welcomeRow, { merge: true });
+              for (const k of Object.keys(enUpdates)) {
+                await setDoc(doc(fbContext.db, "translations", k), { en: enUpdates[k] }, { merge: true });
+              }
               savedRemotely = true;
             } catch (err) {
               if (!savedRemotely) throw err;
-              console.warn("Firestore welcome_text warning (saved to KV):", err);
+              console.warn("Firestore text warning (saved to KV):", err);
             }
           }
 
@@ -2339,12 +2829,85 @@
           }
 
           renderAll();
-          showToast("Theme, settings, and translated Welcome Text saved.");
+          showToast("Theme, logo, and all page texts saved!");
         } catch (err) {
           showToast("Failed to save settings: " + (err.message || "Check permissions"), "error");
         } finally {
           btn.disabled = false;
           btn.textContent = "Save Theme & Content";
+        }
+      });
+
+      // Wall Display Editor live readouts & form submit
+      for (const [id, valId] of WALL_RANGE_FIELDS) {
+        document.getElementById(id).addEventListener("input", (e) => {
+          document.getElementById(valId).textContent = `${e.target.value}px`;
+        });
+      }
+      for (const [id, hexId] of WALL_COLOR_FIELDS) {
+        document.getElementById(id).addEventListener("input", (e) => {
+          document.getElementById(hexId).textContent = e.target.value.toUpperCase();
+        });
+      }
+
+      document.getElementById("btn-reset-wall").addEventListener("click", async () => {
+        try {
+          const wallDefaults = {};
+          for (const [, , key] of WALL_RANGE_FIELDS) wallDefaults[key] = DEFAULT_SETTINGS[key];
+          for (const [, , key] of WALL_COLOR_FIELDS) wallDefaults[key] = DEFAULT_SETTINGS[key];
+          wallDefaults.wall_left_cols = DEFAULT_SETTINGS.wall_left_cols;
+          wallDefaults.wall_show_flag = DEFAULT_SETTINGS.wall_show_flag;
+          wallDefaults.wall_heading_text = DEFAULT_SETTINGS.wall_heading_text;
+          wallDefaults.wall_subtitle_text = DEFAULT_SETTINGS.wall_subtitle_text;
+          wallDefaults.wall_scan_title = DEFAULT_SETTINGS.wall_scan_title;
+          wallDefaults.wall_qr_caption = DEFAULT_SETTINGS.wall_qr_caption;
+          wallDefaults.wall_activity_title = DEFAULT_SETTINGS.wall_activity_title;
+          wallDefaults.wall_visitors_label = DEFAULT_SETTINGS.wall_visitors_label;
+          wallDefaults.wall_comments_label = DEFAULT_SETTINGS.wall_comments_label;
+          wallDefaults.wall_live_comments_title = DEFAULT_SETTINGS.wall_live_comments_title;
+          wallDefaults.wall_footer_text = DEFAULT_SETTINGS.wall_footer_text;
+
+          await saveSettings(wallDefaults);
+          populateWallForm();
+          showToast("Projector Wall reset to default sizes, colors, and texts.");
+        } catch (err) {
+          showToast("Wall reset failed: " + (err.message || "Check permissions"), "error");
+        }
+      });
+
+      document.getElementById("wall-settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btn-save-wall-settings");
+        btn.disabled = true;
+        btn.textContent = "Saving Wall...";
+        try {
+          const wallUpdates = {
+            wall_left_cols: Number(document.getElementById("wall-left-cols").value) || 5,
+            wall_show_flag: document.getElementById("wall-show-flag").checked,
+            wall_heading_text: document.getElementById("wall-heading-text").value.trim() || "WELCOME TO BANBATT",
+            wall_subtitle_text: document.getElementById("wall-subtitle-text").value.trim() || DEFAULT_SETTINGS.wall_subtitle_text,
+            wall_scan_title: document.getElementById("wall-scan-title").value.trim() || "SCAN ME",
+            wall_qr_caption: document.getElementById("wall-qr-caption").value.trim() || DEFAULT_SETTINGS.wall_qr_caption,
+            wall_activity_title: document.getElementById("wall-activity-title").value.trim() || "LIVE ACTIVITY",
+            wall_visitors_label: document.getElementById("wall-visitors-label").value.trim() || "UNIQUE VISITORS",
+            wall_comments_label: document.getElementById("wall-comments-label").value.trim() || "TOTAL COMMENTS",
+            wall_live_comments_title: document.getElementById("wall-live-comments-title").value.trim() || "LIVE COMMENTS",
+            wall_footer_text: document.getElementById("wall-footer-text").value.trim() || DEFAULT_SETTINGS.wall_footer_text
+          };
+          for (const [id, , key, def] of WALL_RANGE_FIELDS) {
+            wallUpdates[key] = Number(document.getElementById(id).value) || def;
+          }
+          for (const [id, , key, def] of WALL_COLOR_FIELDS) {
+            wallUpdates[key] = document.getElementById(id).value || def;
+          }
+          await saveSettings(wallUpdates);
+          renderAll();
+          showToast("Projector Wall sizes, colors, and texts updated live!");
+        } catch (err) {
+          showToast("Failed to save wall settings: " + (err.message || "Check permissions"), "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Save Wall Display Settings";
         }
       });
 
@@ -2366,7 +2929,7 @@
       function loadLocalData() {
         state.settings = { ...DEFAULT_SETTINGS, ...readLocal("settings", DEFAULT_SETTINGS) };
         state.languages = readLocal("languages", DEFAULT_LANGUAGES);
-        state.translations = readLocal("translations", DEFAULT_TRANSLATIONS);
+        state.translations = mergeTranslations(readLocal("translations", DEFAULT_TRANSLATIONS));
         state.photos = readLocal("photos", []);
         state.comments = readLocal("comments", []);
         state.scans = readLocal("scans", []);
@@ -2389,7 +2952,7 @@
           const { doc, setDoc } = fbContext.fs;
           const settingsToWrite = state.settings?.welcome_text ? state.settings : DEFAULT_SETTINGS;
           const langsToWrite = state.languages.length > 0 ? state.languages : DEFAULT_LANGUAGES;
-          const transToWrite = state.translations.length > 0 ? state.translations : DEFAULT_TRANSLATIONS;
+          const transToWrite = state.translations.length > 0 ? mergeTranslations(state.translations) : DEFAULT_TRANSLATIONS;
 
           await setDoc(doc(fbContext.db, "settings", "main"), settingsToWrite, { merge: true });
           for (const lang of langsToWrite) {
@@ -2420,17 +2983,20 @@
       document.getElementById("btn-init-firestore")?.addEventListener("click", seedFirestoreDefaults);
 
       async function bootAdmin() {
-        const hasKv = await fetchKvStore();
+        const kvPromise = fetchKvStore();
 
         if (isFirebaseConfigured) {
+          const [hasKv, appMod, authMod, fsMod] = await Promise.all([
+            kvPromise,
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+          ]);
           document.getElementById("admin-mode-label").textContent = hasKv
             ? "Cloudflare KV + Firebase"
             : window.__BANBATT_FIREBASE_CONFIG__?.apiKey
             ? "Firebase Live (Cloudflare Env)"
             : "Firebase Live";
-          const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-          const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-          const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
 
           const app = appMod.initializeApp(firebaseConfig);
           const auth = authMod.getAuth(app);
@@ -2478,7 +3044,7 @@
                 (snap) => {
                   const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
                   if (!state.kvActive || list.length > 0) {
-                    state.translations = list;
+                    state.translations = mergeTranslations(list);
                     renderAll();
                   }
                 },
@@ -2539,6 +3105,7 @@
           document.getElementById("btn-logout-mobile").addEventListener("click", doLogout);
         } else {
           // Cloudflare KV Live or Local Live Sync Mode
+          const hasKv = await kvPromise;
           document.getElementById("admin-mode-label").textContent = hasKv
             ? "Cloudflare KV Live"
             : "Local Live Sync";
