@@ -244,15 +244,26 @@
           aria-live="polite"
         ></div>
 
-        <!-- Optional Firestore Defaults Bootstrapper (shown only if Firebase connected & empty) -->
+        <!-- Firestore Permission Warning Banner (shown only if Firestore rejects access) -->
+        <div
+          id="firestore-rules-banner"
+          class="hidden mx-4 sm:mx-8 mt-4 px-5 py-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950"
+        >
+          <p class="text-sm font-bold">Firestore Permission Denied</p>
+          <p class="text-xs text-amber-900 mt-0.5">
+            Firebase Firestore rejected access (<code class="font-mono">permission-denied</code>). Open Firebase Console → Firestore Database → Rules and publish the rules from <code class="font-mono">README.txt</code>.
+          </p>
+        </div>
+
+        <!-- Optional Firestore Defaults Bootstrapper (shown when Firestore has no documents yet) -->
         <div
           id="firebase-init-banner"
           class="hidden mx-4 sm:mx-8 mt-4 px-5 py-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div>
-            <p class="text-sm font-bold text-emerald-950">Firebase Connected — Initialize Event Defaults</p>
+            <p class="text-sm font-bold text-emerald-950">Firebase Connected — Sync Data to Firestore</p>
             <p class="text-xs text-emerald-800">
-              Your Firestore database is currently empty. Click to seed default languages, translations, theme settings, and sample gallery photos.
+              Your Firestore database is currently empty. Click to write settings, languages, translations, photos, and comments to Firestore.
             </p>
           </div>
           <button
@@ -260,7 +271,7 @@
             type="button"
             class="min-h-[40px] px-5 py-2 rounded-full text-xs font-bold text-white bg-[#006a4e] hover:brightness-110 whitespace-nowrap shrink-0"
           >
-            Initialize Firestore Defaults
+            Sync Data to Firestore
           </button>
         </div>
 
@@ -2362,27 +2373,47 @@
         renderAll();
       }
 
+      function handleFirestoreError(contextLabel, err) {
+        console.warn(`Firestore ${contextLabel} error:`, err);
+        if (err && (err.code === "permission-denied" || String(err.message || "").includes("permission"))) {
+          document.getElementById("firestore-rules-banner")?.classList.remove("hidden");
+        }
+      }
+
       async function seedFirestoreDefaults() {
         if (!isFirebaseConfigured || !fbContext) return;
         const btn = document.getElementById("btn-init-firestore");
         btn.disabled = true;
-        btn.textContent = "Initializing...";
+        btn.textContent = "Syncing...";
         try {
           const { doc, setDoc } = fbContext.fs;
-          await setDoc(doc(fbContext.db, "settings", "main"), DEFAULT_SETTINGS, { merge: true });
-          for (const lang of DEFAULT_LANGUAGES) {
-            await setDoc(doc(fbContext.db, "languages", lang.id), lang, { merge: true });
+          const settingsToWrite = state.settings?.welcome_text ? state.settings : DEFAULT_SETTINGS;
+          const langsToWrite = state.languages.length > 0 ? state.languages : DEFAULT_LANGUAGES;
+          const transToWrite = state.translations.length > 0 ? state.translations : DEFAULT_TRANSLATIONS;
+
+          await setDoc(doc(fbContext.db, "settings", "main"), settingsToWrite, { merge: true });
+          for (const lang of langsToWrite) {
+            await setDoc(doc(fbContext.db, "languages", lang.id || lang.code), lang, { merge: true });
           }
-          for (const row of DEFAULT_TRANSLATIONS) {
-            await setDoc(doc(fbContext.db, "translations", row.id), row, { merge: true });
+          for (const row of transToWrite) {
+            await setDoc(doc(fbContext.db, "translations", row.id || row.key), row, { merge: true });
           }
+          for (const p of state.photos) {
+            if (p.id) await setDoc(doc(fbContext.db, "photos", p.id), p, { merge: true });
+          }
+          for (const c of state.comments) {
+            if (c.id) await setDoc(doc(fbContext.db, "comments", c.id), c, { merge: true });
+          }
+
           document.getElementById("firebase-init-banner").classList.add("hidden");
-          showToast("Firestore defaults initialized!");
+          document.getElementById("firestore-rules-banner").classList.add("hidden");
+          showToast("All collections synced to Firestore!");
         } catch (err) {
-          showToast("Failed to initialize Firestore: " + (err.message || "Check permissions"), "error");
+          handleFirestoreError("sync", err);
+          showToast("Failed to sync Firestore: " + (err.message || "Check Firestore Rules"), "error");
         } finally {
           btn.disabled = false;
-          btn.textContent = "Initialize Firestore Defaults";
+          btn.textContent = "Sync Data to Firestore";
         }
       }
 
@@ -2423,7 +2454,7 @@
                     renderAll();
                   }
                 },
-                (err) => console.warn("Admin settings snapshot warning:", err)
+                (err) => handleFirestoreError("settings", err)
               );
               fsMod.onSnapshot(
                 fsMod.collection(db, "languages"),
@@ -2433,14 +2464,14 @@
                     state.languages = list;
                   }
                   const initBanner = document.getElementById("firebase-init-banner");
-                  if (!state.kvActive && state.languages.length === 0) {
+                  if (list.length === 0) {
                     initBanner.classList.remove("hidden");
                   } else {
                     initBanner.classList.add("hidden");
                   }
                   renderAll();
                 },
-                (err) => console.warn("Admin languages snapshot warning:", err)
+                (err) => handleFirestoreError("languages", err)
               );
               fsMod.onSnapshot(
                 fsMod.collection(db, "translations"),
@@ -2451,7 +2482,7 @@
                     renderAll();
                   }
                 },
-                (err) => console.warn("Admin translations snapshot warning:", err)
+                (err) => handleFirestoreError("translations", err)
               );
               fsMod.onSnapshot(
                 fsMod.collection(db, "photos"),
@@ -2462,7 +2493,7 @@
                     renderAll();
                   }
                 },
-                (err) => console.warn("Admin photos snapshot warning:", err)
+                (err) => handleFirestoreError("photos", err)
               );
               fsMod.onSnapshot(
                 fsMod.collection(db, "comments"),
@@ -2473,7 +2504,7 @@
                     renderAll();
                   }
                 },
-                (err) => console.warn("Admin comments snapshot warning:", err)
+                (err) => handleFirestoreError("comments", err)
               );
               fsMod.onSnapshot(
                 fsMod.collection(db, "scans"),
@@ -2484,7 +2515,7 @@
                     renderAll();
                   }
                 },
-                (err) => console.warn("Admin scans snapshot warning:", err)
+                (err) => handleFirestoreError("scans", err)
               );
             }
           });
