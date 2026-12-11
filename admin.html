@@ -174,6 +174,13 @@
             </button>
             <button
               type="button"
+              data-tab="visitor"
+              class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
+            >
+              <span>Visitor &amp; Flag</span>
+            </button>
+            <button
+              type="button"
               data-tab="wall"
               class="nav-tab w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition-colors flex items-center justify-between"
             >
@@ -245,6 +252,7 @@
             <button type="button" data-tab="photos" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Photos</button>
             <button type="button" data-tab="languages" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Languages</button>
             <button type="button" data-tab="theme" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Theme &amp; Content</button>
+            <button type="button" data-tab="visitor" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Visitor &amp; Flag</button>
             <button type="button" data-tab="wall" class="nav-tab-mobile min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200">Wall Display</button>
             <a href="/index.html" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200 flex items-center text-gray-700">Visitor Page</a>
             <a href="/wall.html" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold text-left border border-gray-200 flex items-center text-gray-700">Projector Wall</a>
@@ -1005,6 +1013,316 @@
               </div>
             </form>
           </section>
+
+          <!-- TAB: VISITOR MOBILE FLOW & WAVING FLAG WELCOME EDITOR (/index.html) -->
+          <section id="tab-visitor" class="tab-panel hidden">
+            <form id="visitor-settings-form" class="bg-white rounded-2xl border border-gray-200 p-6 space-y-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+                <div>
+                  <h3 class="text-base font-bold text-gray-900">Visitor Mobile Flow &amp; Waving Flag Welcome Screen</h3>
+                  <p class="text-xs text-gray-500">Resize the waving Bangladesh flag, welcome texts, header, comment cards, photo gallery, buttons, and footer colors live</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a
+                    href="/index.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="min-h-[40px] px-4 py-2 rounded-full text-xs font-bold text-[#006a4e] border border-[#006a4e] hover:bg-emerald-50 flex items-center whitespace-nowrap"
+                  >
+                    Preview Visitor Page →
+                  </a>
+                  <button
+                    id="btn-reset-visitor"
+                    type="button"
+                    class="min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold text-gray-700 border border-gray-300 hover:bg-gray-50 whitespace-nowrap"
+                  >
+                    Reset Defaults
+                  </button>
+                </div>
+              </div>
+
+              <!-- 1. Waving Flag & Welcome Screen Dimensions -->
+              <div class="space-y-4">
+                <h4 class="text-sm font-bold text-gray-900">Waving Bangladesh Flag &amp; Welcome Screen</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-flag-width">Flag Width (Scale)</label>
+                      <span id="val-vis-flag-width" class="font-mono text-[#006a4e]">260px</span>
+                    </div>
+                    <input id="vis-flag-width" type="range" min="140" max="400" step="10" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-flag-disc-radius">Red Circle Radius</label>
+                      <span id="val-vis-flag-disc-radius" class="font-mono text-[#006a4e]">60</span>
+                    </div>
+                    <input id="vis-flag-disc-radius" type="range" min="25" max="80" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-flag-pole-width">Flagpole Thickness</label>
+                      <span id="val-vis-flag-pole-width" class="font-mono text-[#006a4e]">8px</span>
+                    </div>
+                    <input id="vis-flag-pole-width" type="range" min="4" max="18" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-flag-border-radius">Flag Corner Radius</label>
+                      <span id="val-vis-flag-border-radius" class="font-mono text-[#006a4e]">6px</span>
+                    </div>
+                    <input id="vis-flag-border-radius" type="range" min="0" max="28" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-welcome-title-size">Welcome Title Size</label>
+                      <span id="val-vis-welcome-title-size" class="font-mono text-[#006a4e]">38px</span>
+                    </div>
+                    <input id="vis-welcome-title-size" type="range" min="20" max="64" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-welcome-subtitle-size">Welcome Subtitle Size</label>
+                      <span id="val-vis-welcome-subtitle-size" class="font-mono text-[#006a4e]">18px</span>
+                    </div>
+                    <input id="vis-welcome-subtitle-size" type="range" min="12" max="32" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-welcome-duration">Welcome Animation Time</label>
+                      <span id="val-vis-welcome-duration" class="font-mono text-[#006a4e]">2000ms</span>
+                    </div>
+                    <input id="vis-welcome-duration" type="range" min="1000" max="5000" step="250" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <label class="p-3.5 rounded-xl border border-gray-200 flex items-center justify-between cursor-pointer sm:col-span-2">
+                    <div>
+                      <span class="block text-xs font-bold text-gray-900">Waving Flag Motion Animation</span>
+                      <span class="block text-xs text-gray-500">Enable or pause gentle waving ripple on entry screen</span>
+                    </div>
+                    <input id="vis-flag-animation" type="checkbox" class="w-5 h-5 accent-[#006a4e]" />
+                  </label>
+                </div>
+
+                <!-- Welcome & Flag Colors -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-2">
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-welcome-bg-color" class="block text-xs font-semibold text-gray-800">Welcome Screen Bg</label><span id="hex-vis-welcome-bg-color" class="text-xs font-mono text-gray-500">#006A4E</span></div>
+                    <input id="vis-welcome-bg-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-welcome-title-color" class="block text-xs font-semibold text-gray-800">Welcome Title Color</label><span id="hex-vis-welcome-title-color" class="text-xs font-mono text-gray-500">#FFFFFF</span></div>
+                    <input id="vis-welcome-title-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-welcome-subtitle-color" class="block text-xs font-semibold text-gray-800">Welcome Subtitle Color</label><span id="hex-vis-welcome-subtitle-color" class="text-xs font-mono text-gray-500">#D1FAE5</span></div>
+                    <input id="vis-welcome-subtitle-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-flag-bg-color" class="block text-xs font-semibold text-gray-800">Flag Cloth Color</label><span id="hex-vis-flag-bg-color" class="text-xs font-mono text-gray-500">#006A4E</span></div>
+                    <input id="vis-flag-bg-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-flag-disc-color" class="block text-xs font-semibold text-gray-800">Flag Disc Circle Color</label><span id="hex-vis-flag-disc-color" class="text-xs font-mono text-gray-500">#F42A41</span></div>
+                    <input id="vis-flag-disc-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-flag-pole-color" class="block text-xs font-semibold text-gray-800">Flagpole Color</label><span id="hex-vis-flag-pole-color" class="text-xs font-mono text-gray-500">#FBBF24</span></div>
+                    <input id="vis-flag-pole-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Visitor Header, Comment Boxes, Gallery & Footer Sizes -->
+              <div class="pt-4 border-t border-gray-200 space-y-4">
+                <h4 class="text-sm font-bold text-gray-900">Visitor Page Layout, Sizes &amp; Proportions</h4>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <label for="vis-gallery-cols" class="block text-xs font-semibold text-gray-800 mb-1.5">Photo Gallery Grid Columns</label>
+                    <select id="vis-gallery-cols" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-gray-300 text-sm bg-white">
+                      <option value="compact">Large Cards (1 Col Mobile / 2 Col Desktop)</option>
+                      <option value="balanced">Medium Cards (2 Col Mobile / 3 Col Desktop)</option>
+                      <option value="default">Standard Grid (2 Col Mobile / 4 Col Desktop)</option>
+                    </select>
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-max-width">Page Container Max Width</label>
+                      <span id="val-vis-max-width" class="font-mono text-[#006a4e]">1152px</span>
+                    </div>
+                    <input id="vis-max-width" type="range" min="540" max="1400" step="20" class="w-full accent-[#006a4e]" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-header-padding">Header Height Padding</label>
+                      <span id="val-vis-header-padding" class="font-mono text-[#006a4e]">12px</span>
+                    </div>
+                    <input id="vis-header-padding" type="range" min="6" max="32" step="2" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-logo-size">Header Logo Size</label>
+                      <span id="val-vis-logo-size" class="font-mono text-[#006a4e]">44px</span>
+                    </div>
+                    <input id="vis-logo-size" type="range" min="28" max="96" step="2" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-header-title-size">Header Title Size</label>
+                      <span id="val-vis-header-title-size" class="font-mono text-[#006a4e]">20px</span>
+                    </div>
+                    <input id="vis-header-title-size" type="range" min="14" max="34" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-stats-size">Header Stats Size</label>
+                      <span id="val-vis-stats-size" class="font-mono text-[#006a4e]">13px</span>
+                    </div>
+                    <input id="vis-stats-size" type="range" min="10" max="20" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-lang-btn-size">Language Button Text Size</label>
+                      <span id="val-vis-lang-btn-size" class="font-mono text-[#006a4e]">14px</span>
+                    </div>
+                    <input id="vis-lang-btn-size" type="range" min="11" max="20" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-card-padding">Comment Card Padding</label>
+                      <span id="val-vis-card-padding" class="font-mono text-[#006a4e]">20px</span>
+                    </div>
+                    <input id="vis-card-padding" type="range" min="12" max="36" step="2" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-card-radius">All Cards Corner Radius</label>
+                      <span id="val-vis-card-radius" class="font-mono text-[#006a4e]">16px</span>
+                    </div>
+                    <input id="vis-card-radius" type="range" min="0" max="32" step="2" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-comment-heading-size">Comment Heading Size</label>
+                      <span id="val-vis-comment-heading-size" class="font-mono text-[#006a4e]">20px</span>
+                    </div>
+                    <input id="vis-comment-heading-size" type="range" min="14" max="34" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-input-size">Input Field Text Size</label>
+                      <span id="val-vis-input-size" class="font-mono text-[#006a4e]">15px</span>
+                    </div>
+                    <input id="vis-input-size" type="range" min="12" max="22" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-btn-size">Buttons Text Size</label>
+                      <span id="val-vis-btn-size" class="font-mono text-[#006a4e]">15px</span>
+                    </div>
+                    <input id="vis-btn-size" type="range" min="12" max="24" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-btn-py">Buttons Height Padding</label>
+                      <span id="val-vis-btn-py" class="font-mono text-[#006a4e]">11px</span>
+                    </div>
+                    <input id="vis-btn-py" type="range" min="6" max="22" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-gallery-title-size">Gallery Heading Size</label>
+                      <span id="val-vis-gallery-title-size" class="font-mono text-[#006a4e]">24px</span>
+                    </div>
+                    <input id="vis-gallery-title-size" type="range" min="16" max="38" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-photo-title-size">Photo Card Title Size</label>
+                      <span id="val-vis-photo-title-size" class="font-mono text-[#006a4e]">16px</span>
+                    </div>
+                    <input id="vis-photo-title-size" type="range" min="12" max="26" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-photo-desc-size">Photo Description Size</label>
+                      <span id="val-vis-photo-desc-size" class="font-mono text-[#006a4e]">14px</span>
+                    </div>
+                    <input id="vis-photo-desc-size" type="range" min="10" max="22" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+
+                  <div class="p-3.5 rounded-xl border border-gray-200">
+                    <div class="flex justify-between text-xs font-semibold text-gray-800 mb-1.5">
+                      <label for="vis-footer-size">Footer Text Size</label>
+                      <span id="val-vis-footer-size" class="font-mono text-[#006a4e]">14px</span>
+                    </div>
+                    <input id="vis-footer-size" type="range" min="11" max="22" step="1" class="w-full accent-[#006a4e]" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Visitor Section Colors -->
+              <div class="pt-4 border-t border-gray-200 space-y-4">
+                <h4 class="text-sm font-bold text-gray-900">Comment Box, Input &amp; Footer Colors</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-comment-card-bg" class="block text-xs font-semibold text-gray-800">Comment Box Card Bg</label><span id="hex-vis-comment-card-bg" class="text-xs font-mono text-gray-500">#FFFFFF</span></div>
+                    <input id="vis-comment-card-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-input-bg" class="block text-xs font-semibold text-gray-800">Input Field Bg</label><span id="hex-vis-input-bg" class="text-xs font-mono text-gray-500">#FFFFFF</span></div>
+                    <input id="vis-input-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-input-text" class="block text-xs font-semibold text-gray-800">Input Text Color</label><span id="hex-vis-input-text" class="text-xs font-mono text-gray-500">#111827</span></div>
+                    <input id="vis-input-text" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-footer-bg" class="block text-xs font-semibold text-gray-800">Footer Background</label><span id="hex-vis-footer-bg" class="text-xs font-mono text-gray-500">#FFF9F0</span></div>
+                    <input id="vis-footer-bg" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                  <div class="p-3 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
+                    <div><label for="vis-footer-text-color" class="block text-xs font-semibold text-gray-800">Footer Text Color</label><span id="hex-vis-footer-text-color" class="text-xs font-mono text-gray-500">#374151</span></div>
+                    <input id="vis-footer-text-color" type="color" class="w-11 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-gray-200 flex justify-end">
+                <button
+                  id="btn-save-visitor-settings"
+                  type="submit"
+                  class="btn-color-anim min-h-[46px] px-8 py-2.5 rounded-full font-bold text-sm text-white"
+                >
+                  Save Visitor &amp; Flag Settings
+                </button>
+              </div>
+            </form>
+          </section>
         </main>
       </div>
     </div>
@@ -1294,7 +1612,42 @@
         wall_visitors_label: "UNIQUE VISITORS",
         wall_comments_label: "TOTAL COMMENTS",
         wall_live_comments_title: "LIVE COMMENTS",
-        wall_footer_text: "BANBATT — SHARING MEMORIES TOGETHER"
+        wall_footer_text: "BANBATT — SHARING MEMORIES TOGETHER",
+        welcome_bg_color: "#006A4E",
+        welcome_title_color: "#FFFFFF",
+        welcome_subtitle_color: "#D1FAE5",
+        flag_bg_color: "#006A4E",
+        flag_disc_color: "#F42A41",
+        flag_pole_color: "#FBBF24",
+        flag_width: 260,
+        flag_disc_radius: 60,
+        flag_border_radius: 6,
+        flag_pole_width: 8,
+        welcome_title_size: 38,
+        welcome_subtitle_size: 18,
+        welcome_duration_ms: 2000,
+        visitor_max_width: 1152,
+        visitor_header_padding: 12,
+        visitor_logo_size: 44,
+        visitor_header_title_size: 20,
+        visitor_stats_size: 13,
+        visitor_lang_btn_size: 14,
+        visitor_card_padding: 20,
+        visitor_card_radius: 16,
+        visitor_comment_heading_size: 20,
+        visitor_input_size: 15,
+        visitor_btn_size: 15,
+        visitor_btn_py: 11,
+        visitor_gallery_cols: "default",
+        visitor_gallery_title_size: 24,
+        visitor_photo_title_size: 16,
+        visitor_photo_desc_size: 14,
+        visitor_footer_size: 14,
+        visitor_comment_card_bg: "#FFFFFF",
+        visitor_input_bg: "#FFFFFF",
+        visitor_input_text: "#111827",
+        visitor_footer_bg: "#FFF9F0",
+        visitor_footer_text_color: "#374151"
       };
 
       const DEFAULT_LANGUAGES = [
@@ -1595,6 +1948,7 @@
           photos: "Photo Upload & Gallery",
           languages: "Language Manager",
           theme: "Theme & Content Editor",
+          visitor: "Visitor & Flag Editor",
           wall: "Wall Display Editor"
         };
         document.getElementById("top-breadcrumb").textContent = titles[tabName] || "Dashboard";
@@ -1969,12 +2323,70 @@
         document.getElementById("wall-footer-text").value = s.wall_footer_text || DEFAULT_SETTINGS.wall_footer_text;
       }
 
+      const VISITOR_RANGE_FIELDS = [
+        ["vis-flag-width", "val-vis-flag-width", "flag_width", 260, "px"],
+        ["vis-flag-disc-radius", "val-vis-flag-disc-radius", "flag_disc_radius", 60, ""],
+        ["vis-flag-pole-width", "val-vis-flag-pole-width", "flag_pole_width", 8, "px"],
+        ["vis-flag-border-radius", "val-vis-flag-border-radius", "flag_border_radius", 6, "px"],
+        ["vis-welcome-title-size", "val-vis-welcome-title-size", "welcome_title_size", 38, "px"],
+        ["vis-welcome-subtitle-size", "val-vis-welcome-subtitle-size", "welcome_subtitle_size", 18, "px"],
+        ["vis-welcome-duration", "val-vis-welcome-duration", "welcome_duration_ms", 2000, "ms"],
+        ["vis-max-width", "val-vis-max-width", "visitor_max_width", 1152, "px"],
+        ["vis-header-padding", "val-vis-header-padding", "visitor_header_padding", 12, "px"],
+        ["vis-logo-size", "val-vis-logo-size", "visitor_logo_size", 44, "px"],
+        ["vis-header-title-size", "val-vis-header-title-size", "visitor_header_title_size", 20, "px"],
+        ["vis-stats-size", "val-vis-stats-size", "visitor_stats_size", 13, "px"],
+        ["vis-lang-btn-size", "val-vis-lang-btn-size", "visitor_lang_btn_size", 14, "px"],
+        ["vis-card-padding", "val-vis-card-padding", "visitor_card_padding", 20, "px"],
+        ["vis-card-radius", "val-vis-card-radius", "visitor_card_radius", 16, "px"],
+        ["vis-comment-heading-size", "val-vis-comment-heading-size", "visitor_comment_heading_size", 20, "px"],
+        ["vis-input-size", "val-vis-input-size", "visitor_input_size", 15, "px"],
+        ["vis-btn-size", "val-vis-btn-size", "visitor_btn_size", 15, "px"],
+        ["vis-btn-py", "val-vis-btn-py", "visitor_btn_py", 11, "px"],
+        ["vis-gallery-title-size", "val-vis-gallery-title-size", "visitor_gallery_title_size", 24, "px"],
+        ["vis-photo-title-size", "val-vis-photo-title-size", "visitor_photo_title_size", 16, "px"],
+        ["vis-photo-desc-size", "val-vis-photo-desc-size", "visitor_photo_desc_size", 14, "px"],
+        ["vis-footer-size", "val-vis-footer-size", "visitor_footer_size", 14, "px"]
+      ];
+
+      const VISITOR_COLOR_FIELDS = [
+        ["vis-welcome-bg-color", "hex-vis-welcome-bg-color", "welcome_bg_color", "#006A4E"],
+        ["vis-welcome-title-color", "hex-vis-welcome-title-color", "welcome_title_color", "#FFFFFF"],
+        ["vis-welcome-subtitle-color", "hex-vis-welcome-subtitle-color", "welcome_subtitle_color", "#D1FAE5"],
+        ["vis-flag-bg-color", "hex-vis-flag-bg-color", "flag_bg_color", "#006A4E"],
+        ["vis-flag-disc-color", "hex-vis-flag-disc-color", "flag_disc_color", "#F42A41"],
+        ["vis-flag-pole-color", "hex-vis-flag-pole-color", "flag_pole_color", "#FBBF24"],
+        ["vis-comment-card-bg", "hex-vis-comment-card-bg", "visitor_comment_card_bg", "#FFFFFF"],
+        ["vis-input-bg", "hex-vis-input-bg", "visitor_input_bg", "#FFFFFF"],
+        ["vis-input-text", "hex-vis-input-text", "visitor_input_text", "#111827"],
+        ["vis-footer-bg", "hex-vis-footer-bg", "visitor_footer_bg", "#FFF9F0"],
+        ["vis-footer-text-color", "hex-vis-footer-text-color", "visitor_footer_text_color", "#374151"]
+      ];
+
+      function populateVisitorForm() {
+        const s = { ...DEFAULT_SETTINGS, ...state.settings };
+        document.getElementById("vis-gallery-cols").value = s.visitor_gallery_cols || "default";
+        document.getElementById("vis-flag-animation").checked = s.flag_animation !== false;
+
+        for (const [id, valId, key, def, unit] of VISITOR_RANGE_FIELDS) {
+          const val = s[key] ?? def;
+          document.getElementById(id).value = String(val);
+          document.getElementById(valId).textContent = `${val}${unit}`;
+        }
+        for (const [id, hexId, key, def] of VISITOR_COLOR_FIELDS) {
+          const val = s[key] || def;
+          document.getElementById(id).value = val;
+          document.getElementById(hexId).textContent = val.toUpperCase();
+        }
+      }
+
       function renderAll() {
         renderOverviewAndKpis();
         renderCommentsTab();
         renderPhotosTab();
         renderLanguagesTab();
         populateSettingsForm();
+        populateVisitorForm();
         populateWallForm();
       }
 
@@ -2908,6 +3320,64 @@
         } finally {
           btn.disabled = false;
           btn.textContent = "Save Wall Display Settings";
+        }
+      });
+
+      // Visitor Mobile Flow & Waving Flag live readouts & form submit
+      for (const [id, valId, , , unit] of VISITOR_RANGE_FIELDS) {
+        document.getElementById(id).addEventListener("input", (e) => {
+          document.getElementById(valId).textContent = `${e.target.value}${unit}`;
+        });
+      }
+      for (const [id, hexId] of VISITOR_COLOR_FIELDS) {
+        document.getElementById(id).addEventListener("input", (e) => {
+          document.getElementById(hexId).textContent = e.target.value.toUpperCase();
+        });
+      }
+
+      document.getElementById("btn-reset-visitor").addEventListener("click", async () => {
+        try {
+          const visitorDefaults = {
+            flag_animation: DEFAULT_SETTINGS.flag_animation,
+            visitor_gallery_cols: DEFAULT_SETTINGS.visitor_gallery_cols
+          };
+          for (const [, , key] of VISITOR_RANGE_FIELDS) visitorDefaults[key] = DEFAULT_SETTINGS[key];
+          for (const [, , key] of VISITOR_COLOR_FIELDS) visitorDefaults[key] = DEFAULT_SETTINGS[key];
+
+          await saveSettings(visitorDefaults);
+          populateVisitorForm();
+          populateSettingsForm();
+          showToast("Visitor & Flag settings reset to defaults.");
+        } catch (err) {
+          showToast("Visitor reset failed: " + (err.message || "Check permissions"), "error");
+        }
+      });
+
+      document.getElementById("visitor-settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btn-save-visitor-settings");
+        btn.disabled = true;
+        btn.textContent = "Saving Visitor & Flag...";
+        try {
+          const visitorUpdates = {
+            flag_animation: document.getElementById("vis-flag-animation").checked,
+            visitor_gallery_cols: document.getElementById("vis-gallery-cols").value || "default"
+          };
+          for (const [id, , key, def] of VISITOR_RANGE_FIELDS) {
+            const raw = document.getElementById(id).value;
+            visitorUpdates[key] = raw === "" ? def : Number(raw);
+          }
+          for (const [id, , key, def] of VISITOR_COLOR_FIELDS) {
+            visitorUpdates[key] = document.getElementById(id).value || def;
+          }
+          await saveSettings(visitorUpdates);
+          renderAll();
+          showToast("Visitor Flow & Waving Flag settings saved live!");
+        } catch (err) {
+          showToast("Failed to save visitor settings: " + (err.message || "Check permissions"), "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Save Visitor & Flag Settings";
         }
       });
 

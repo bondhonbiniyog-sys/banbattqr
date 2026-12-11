@@ -142,8 +142,9 @@
         <!-- Waving Bangladesh Flag SVG -->
         <div id="flag-wrapper" class="mb-8 animate-flag-wave">
           <div class="relative inline-flex items-start drop-shadow-2xl">
-            <div class="w-2 h-44 sm:h-52 rounded-full bg-gradient-to-b from-amber-200 via-amber-400 to-amber-700 shadow-inner"></div>
+            <div id="flag-pole" class="w-2 h-44 sm:h-52 rounded-full bg-gradient-to-b from-amber-200 via-amber-400 to-amber-700 shadow-inner"></div>
             <svg
+              id="flag-svg"
               viewBox="0 0 300 180"
               class="w-56 sm:w-72 h-auto rounded-r-md shadow-xl border border-white/10 animate-flag-ripple"
               role="img"
@@ -157,9 +158,9 @@
                   <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" />
                 </linearGradient>
               </defs>
-              <rect width="300" height="180" fill="#006a4e" />
+              <rect id="flag-rect" width="300" height="180" fill="#006a4e" />
               <!-- Authentic Bangladesh disc offset slightly toward the hoist (9/20ths width) -->
-              <circle cx="135" cy="90" r="60" fill="#f42a41" />
+              <circle id="flag-circle" cx="135" cy="90" r="60" fill="#f42a41" />
               <rect width="300" height="180" fill="url(#flagShading)" />
             </svg>
           </div>
@@ -223,7 +224,7 @@
         class="sticky top-0 z-30 shadow-sm transition-colors duration-200"
         style="background-color: var(--hdr-bg); color: var(--hdr-text);"
       >
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div id="visitor-header-inner" class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
           <div class="flex items-center gap-3 min-w-0">
             <img
               id="header-logo"
@@ -241,7 +242,7 @@
               >
                 WELCOME TO BANBATT
               </h1>
-              <div class="text-xs sm:text-sm opacity-90 flex items-center gap-1.5 truncate tabular-nums">
+              <div id="visitor-stats-row" class="text-xs sm:text-sm opacity-90 flex items-center gap-1.5 truncate tabular-nums">
                 <span id="stat-scans-text">0 People Joined</span>
                 <span aria-hidden="true">·</span>
                 <span id="stat-comments-text">0 Comments</span>
@@ -259,10 +260,11 @@
         </div>
       </header>
 
-      <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-8">
+      <main id="visitor-main-container" class="flex-1 w-full max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-8">
         <!-- 2. COMMENT BOX #1 (RIGHT BELOW HEADER) -->
         <section aria-labelledby="comment-box-1-heading">
           <div
+            id="comment-card-1"
             class="rounded-2xl shadow-md p-5 sm:p-6 border border-black/5 transition-colors duration-200"
             style="background-color: var(--card-bg);"
           >
@@ -278,7 +280,7 @@
                   maxlength="60"
                   placeholder="Your Name (Optional)"
                   data-t-placeholder="your_name"
-                  class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  class="visitor-input w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
               <div>
@@ -290,13 +292,14 @@
                   required
                   placeholder="Write your comment for the live screen..."
                   data-t-placeholder="write_comment"
-                  class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700 resize-none"
+                  class="visitor-input w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700 resize-none"
                 ></textarea>
               </div>
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <button
+                  id="comment-submit-1"
                   type="submit"
-                  class="btn-color-anim min-h-[46px] px-7 py-2.5 rounded-full font-bold text-sm sm:text-base text-white shadow-sm whitespace-nowrap shrink-0"
+                  class="visitor-action-btn btn-color-anim min-h-[44px] px-7 py-2.5 rounded-full font-bold text-sm sm:text-base text-white shadow-sm whitespace-nowrap shrink-0"
                   style="background-color: var(--btn-bg);"
                   data-t="send_comment"
                 >
@@ -336,6 +339,7 @@
         <!-- 4. COMMENT BOX #2 (AT VERY BOTTOM) -->
         <section aria-labelledby="comment-box-2-heading">
           <div
+            id="comment-card-2"
             class="rounded-2xl shadow-md p-5 sm:p-6 border border-black/5 transition-colors duration-200"
             style="background-color: var(--card-bg);"
           >
@@ -351,7 +355,7 @@
                   maxlength="60"
                   placeholder="Your Name (Optional)"
                   data-t-placeholder="your_name"
-                  class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  class="visitor-input w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
               <div>
@@ -363,13 +367,14 @@
                   required
                   placeholder="Write your comment for the live screen..."
                   data-t-placeholder="write_comment"
-                  class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700 resize-none"
+                  class="visitor-input w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-emerald-700 resize-none"
                 ></textarea>
               </div>
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <button
+                  id="comment-submit-2"
                   type="submit"
-                  class="btn-color-anim min-h-[46px] px-7 py-2.5 rounded-full font-bold text-sm sm:text-base text-white shadow-sm whitespace-nowrap shrink-0"
+                  class="visitor-action-btn btn-color-anim min-h-[44px] px-7 py-2.5 rounded-full font-bold text-sm sm:text-base text-white shadow-sm whitespace-nowrap shrink-0"
                   style="background-color: var(--btn-bg);"
                   data-t="send_comment"
                 >
@@ -383,9 +388,9 @@
       </main>
 
       <!-- 5. FOOTER -->
-      <footer class="py-6 px-4 text-center text-sm opacity-75 border-t border-black/5 space-y-2">
+      <footer id="visitor-footer" class="py-6 px-4 text-center text-sm opacity-90 border-t border-black/5 space-y-2 transition-colors duration-200">
         <p id="footer-powered-text" data-t="powered_by">Powered by BANBATT</p>
-        <div class="flex items-center justify-center gap-3 text-xs opacity-80">
+        <div id="footer-links-row" class="flex items-center justify-center gap-3 text-xs opacity-85">
           <a href="/wall.html" data-t="footer_wall_link" class="hover:underline whitespace-nowrap">Live Wall</a>
           <span aria-hidden="true">·</span>
           <a href="/admin.html" data-t="footer_admin_link" class="hover:underline whitespace-nowrap">Admin Panel</a>
@@ -478,7 +483,42 @@
         flag_animation: true,
         wall_active: true,
         google_translate_api_key: "",
-        default_language: "en"
+        default_language: "en",
+        welcome_bg_color: "#006A4E",
+        welcome_title_color: "#FFFFFF",
+        welcome_subtitle_color: "#D1FAE5",
+        flag_bg_color: "#006A4E",
+        flag_disc_color: "#F42A41",
+        flag_pole_color: "#FBBF24",
+        flag_width: 260,
+        flag_disc_radius: 60,
+        flag_border_radius: 6,
+        flag_pole_width: 8,
+        welcome_title_size: 38,
+        welcome_subtitle_size: 18,
+        welcome_duration_ms: 2000,
+        visitor_max_width: 1152,
+        visitor_header_padding: 12,
+        visitor_logo_size: 44,
+        visitor_header_title_size: 20,
+        visitor_stats_size: 13,
+        visitor_lang_btn_size: 14,
+        visitor_card_padding: 20,
+        visitor_card_radius: 16,
+        visitor_comment_heading_size: 20,
+        visitor_input_size: 15,
+        visitor_btn_size: 15,
+        visitor_btn_py: 11,
+        visitor_gallery_cols: "default",
+        visitor_gallery_title_size: 24,
+        visitor_photo_title_size: 16,
+        visitor_photo_desc_size: 14,
+        visitor_footer_size: 14,
+        visitor_comment_card_bg: "#FFFFFF",
+        visitor_input_bg: "#FFFFFF",
+        visitor_input_text: "#111827",
+        visitor_footer_bg: "#FFF9F0",
+        visitor_footer_text_color: "#374151"
       };
 
       const DEFAULT_LANGUAGES = [
@@ -927,7 +967,7 @@
       // Rendering
       // -----------------------------------------------------------------------
       function applyTheme() {
-        const s = state.settings;
+        const s = { ...DEFAULT_SETTINGS, ...state.settings };
         const root = document.documentElement;
         root.style.setProperty("--hdr-bg", s.header_color || "#006A4E");
         root.style.setProperty("--hdr-text", s.header_text_color || "#FFFFFF");
@@ -936,29 +976,169 @@
         root.style.setProperty("--btn-bg", s.button_color || "#F42A41");
         root.style.setProperty("--card-bg", s.photo_card_color || "#FFFFFF");
 
+        // 1. Waving Bangladesh Flag Welcome Screen
         const welcomeSection = document.getElementById("step-welcome");
-        welcomeSection.style.backgroundColor = s.header_color || "#006A4E";
+        if (welcomeSection) {
+          welcomeSection.style.backgroundColor = s.welcome_bg_color || s.header_color || "#006A4E";
+        }
 
         const flagWrapper = document.getElementById("flag-wrapper");
-        if (s.flag_animation === false) {
-          flagWrapper.classList.remove("animate-flag-wave");
-          const svg = flagWrapper.querySelector("svg");
-          if (svg) svg.classList.remove("animate-flag-ripple");
-        } else {
-          flagWrapper.classList.add("animate-flag-wave");
-          const svg = flagWrapper.querySelector("svg");
-          if (svg) svg.classList.add("animate-flag-ripple");
+        const flagSvg = document.getElementById("flag-svg");
+        const flagPole = document.getElementById("flag-pole");
+        const flagRect = document.getElementById("flag-rect");
+        const flagCircle = document.getElementById("flag-circle");
+
+        const flagWidth = Math.max(120, Math.min(420, Number(s.flag_width) || 260));
+        const flagHeight = Math.round(flagWidth * 0.6);
+        const poleWidth = Math.max(4, Math.min(20, Number(s.flag_pole_width) || 8));
+        const flagRadius = Math.max(0, Math.min(32, Number(s.flag_border_radius) ?? 6));
+        const discRadius = Math.max(20, Math.min(82, Number(s.flag_disc_radius) || 60));
+
+        if (flagSvg) {
+          flagSvg.style.width = `${flagWidth}px`;
+          flagSvg.style.maxWidth = "78vw";
+          flagSvg.style.height = "auto";
+          flagSvg.style.borderTopRightRadius = `${flagRadius}px`;
+          flagSvg.style.borderBottomRightRadius = `${flagRadius}px`;
+          if (s.flag_animation === false) {
+            flagSvg.classList.remove("animate-flag-ripple");
+          } else {
+            flagSvg.classList.add("animate-flag-ripple");
+          }
+        }
+        if (flagPole) {
+          flagPole.style.width = `${poleWidth}px`;
+          flagPole.style.height = `${Math.round(flagHeight + 48)}px`;
+          const poleCol = s.flag_pole_color || "#FBBF24";
+          flagPole.style.background = `linear-gradient(to bottom, #ffffff55, ${poleCol}, #00000055), ${poleCol}`;
+        }
+        if (flagRect) {
+          flagRect.setAttribute("fill", s.flag_bg_color || "#006A4E");
+        }
+        if (flagCircle) {
+          flagCircle.setAttribute("fill", s.flag_disc_color || "#F42A41");
+          flagCircle.setAttribute("r", String(discRadius));
+        }
+        if (flagWrapper) {
+          if (s.flag_animation === false) {
+            flagWrapper.classList.remove("animate-flag-wave");
+          } else {
+            flagWrapper.classList.add("animate-flag-wave");
+          }
+        }
+
+        const heroTitle = document.getElementById("welcome-hero-title");
+        if (heroTitle) {
+          heroTitle.style.color = s.welcome_title_color || "#FFFFFF";
+          heroTitle.style.fontSize = `${Number(s.welcome_title_size) || 38}px`;
+        }
+        const heroSubtitle = document.getElementById("welcome-hero-subtitle");
+        if (heroSubtitle) {
+          heroSubtitle.style.color = s.welcome_subtitle_color || "#D1FAE5";
+          heroSubtitle.style.fontSize = `${Number(s.welcome_subtitle_size) || 18}px`;
+        }
+
+        // 2. Visitor Header & Container
+        const maxWidthPx = Number(s.visitor_max_width) || 1152;
+        const headerInner = document.getElementById("visitor-header-inner");
+        if (headerInner) {
+          headerInner.style.maxWidth = `${maxWidthPx}px`;
+          const hp = Number(s.visitor_header_padding) || 12;
+          headerInner.style.paddingTop = `${hp}px`;
+          headerInner.style.paddingBottom = `${hp}px`;
+        }
+        const mainContainer = document.getElementById("visitor-main-container");
+        if (mainContainer) {
+          mainContainer.style.maxWidth = `${maxWidthPx}px`;
         }
 
         const logoUrl = s.logo_url || DEFAULT_LOGO;
         const headerLogo = document.getElementById("header-logo");
         if (headerLogo) {
+          const logoSz = Number(s.visitor_logo_size) || 44;
+          headerLogo.style.width = `${logoSz}px`;
+          headerLogo.style.height = `${logoSz}px`;
           if (headerLogo.getAttribute("src") !== logoUrl) {
             headerLogo.src = logoUrl;
           }
           headerLogo.onerror = () => {
             headerLogo.src = DEFAULT_LOGO;
           };
+        }
+
+        const headerTitle = document.getElementById("header-welcome-text");
+        if (headerTitle) {
+          headerTitle.style.fontSize = `${Number(s.visitor_header_title_size) || 20}px`;
+        }
+        const statsRow = document.getElementById("visitor-stats-row");
+        if (statsRow) {
+          statsRow.style.fontSize = `${Number(s.visitor_stats_size) || 13}px`;
+        }
+        const langBtn = document.getElementById("btn-switch-lang");
+        if (langBtn) {
+          langBtn.style.fontSize = `${Number(s.visitor_lang_btn_size) || 14}px`;
+        }
+
+        // 3. Comment Boxes
+        const cardPad = Number(s.visitor_card_padding) || 20;
+        const cardRad = Number(s.visitor_card_radius) ?? 16;
+        const commentBg = s.visitor_comment_card_bg || s.photo_card_color || "#FFFFFF";
+        for (const cid of ["comment-card-1", "comment-card-2"]) {
+          const card = document.getElementById(cid);
+          if (card) {
+            card.style.padding = `${cardPad}px`;
+            card.style.borderRadius = `${cardRad}px`;
+            card.style.backgroundColor = commentBg;
+          }
+        }
+        for (const hid of ["comment-box-1-heading", "comment-box-2-heading"]) {
+          const h = document.getElementById(hid);
+          if (h) h.style.fontSize = `${Number(s.visitor_comment_heading_size) || 20}px`;
+        }
+        const inputSize = Number(s.visitor_input_size) || 15;
+        const inputBg = s.visitor_input_bg || "#FFFFFF";
+        const inputText = s.visitor_input_text || "#111827";
+        document.querySelectorAll(".visitor-input").forEach((el) => {
+          el.style.fontSize = `${inputSize}px`;
+          el.style.backgroundColor = inputBg;
+          el.style.color = inputText;
+        });
+        const btnSize = Number(s.visitor_btn_size) || 15;
+        const btnPy = Number(s.visitor_btn_py) || 11;
+        document.querySelectorAll(".visitor-action-btn").forEach((btn) => {
+          btn.style.fontSize = `${btnSize}px`;
+          btn.style.paddingTop = `${btnPy}px`;
+          btn.style.paddingBottom = `${btnPy}px`;
+        });
+
+        // 4. Photo Gallery Grid & Heading
+        const galleryHeading = document.getElementById("gallery-heading");
+        if (galleryHeading) {
+          galleryHeading.style.fontSize = `${Number(s.visitor_gallery_title_size) || 24}px`;
+        }
+        const photoGrid = document.getElementById("photo-grid");
+        if (photoGrid) {
+          const colMode = s.visitor_gallery_cols || "default";
+          if (colMode === "compact") {
+            photoGrid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-3.5 sm:gap-5";
+          } else if (colMode === "balanced") {
+            photoGrid.className = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3.5 sm:gap-5";
+          } else {
+            photoGrid.className = "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5";
+          }
+        }
+
+        // 5. Visitor Footer
+        const footer = document.getElementById("visitor-footer");
+        if (footer) {
+          footer.style.backgroundColor = s.visitor_footer_bg || s.body_color || "#FFF9F0";
+          footer.style.color = s.visitor_footer_text_color || s.body_text_color || "#374151";
+          const fSize = Number(s.visitor_footer_size) || 14;
+          footer.style.fontSize = `${fSize}px`;
+          const linksRow = document.getElementById("footer-links-row");
+          if (linksRow) {
+            linksRow.style.fontSize = `${Math.max(11, fSize - 2)}px`;
+          }
         }
       }
 
@@ -1046,6 +1226,12 @@
         emptyEl.classList.add("hidden");
 
         const downloadLabel = t("download_btn", "Download");
+        const s = { ...DEFAULT_SETTINGS, ...state.settings };
+        const cardRad = Number(s.visitor_card_radius) ?? 16;
+        const photoTitleSize = Number(s.visitor_photo_title_size) || 16;
+        const photoDescSize = Number(s.visitor_photo_desc_size) || 14;
+        const btnSize = Number(s.visitor_btn_size) || 15;
+        const btnPy = Math.max(6, (Number(s.visitor_btn_py) || 11) - 2);
 
         grid.innerHTML = sorted
           .map((photo, idx) => {
@@ -1055,8 +1241,8 @@
 
             return `
               <article
-                class="rounded-2xl shadow-md overflow-hidden border border-black/5 flex flex-col transition-transform duration-150 hover:-translate-y-0.5"
-                style="background-color: var(--card-bg);"
+                class="shadow-md overflow-hidden border border-black/5 flex flex-col transition-transform duration-150 hover:-translate-y-0.5"
+                style="background-color: var(--card-bg); border-radius: ${cardRad}px;"
               >
                 <button
                   type="button"
@@ -1082,16 +1268,17 @@
                     class="photo-open-trigger cursor-pointer"
                     data-photo-id="${escapeHtml(photo.id)}"
                   >
-                    <h3 class="font-bold text-sm sm:text-base leading-snug line-clamp-2">${escapeHtml(title)}</h3>
+                    <h3 class="font-bold leading-snug line-clamp-2" style="font-size: ${photoTitleSize}px;">${escapeHtml(title)}</h3>
                     ${
                       desc
-                        ? `<p class="mt-1 text-xs sm:text-sm opacity-75 line-clamp-2">${escapeHtml(desc)}</p>`
+                        ? `<p class="mt-1 opacity-75 line-clamp-2" style="font-size: ${photoDescSize}px;">${escapeHtml(desc)}</p>`
                         : ""
                     }
                   </div>
                   <button
                     type="button"
-                    class="photo-download-trigger btn-emerald-anim w-full min-h-[42px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-white whitespace-nowrap"
+                    class="photo-download-trigger btn-emerald-anim w-full min-h-[40px] px-4 rounded-full font-bold text-white whitespace-nowrap"
+                    style="font-size: ${Math.max(12, btnSize - 1)}px; padding-top: ${btnPy}px; padding-bottom: ${btnPy}px;"
                     data-photo-id="${escapeHtml(photo.id)}"
                   >
                     ${escapeHtml(downloadLabel)}
@@ -1462,20 +1649,26 @@
       // -----------------------------------------------------------------------
       // Event Listeners
       // -----------------------------------------------------------------------
-      // Exact 2-second Welcome Screen animation -> smooth fade -> Main Visitor Page
+      // Apply cached welcome theme immediately on boot so flag size/colors render without flash
+      const bootSettings = { ...DEFAULT_SETTINGS, ...readLocal("settings", DEFAULT_SETTINGS) };
+      state.settings = bootSettings;
+      applyTheme();
+
+      // Configurable Welcome Screen animation duration (default 2000ms) -> smooth fade -> Main Visitor Page
+      const welcomeDurationMs = Math.max(800, Math.min(6000, Number(bootSettings.welcome_duration_ms) || 2000));
       setTimeout(() => {
         const welcomeEl = document.getElementById("step-welcome");
         if (welcomeEl && !welcomeEl.classList.contains("hidden")) {
           welcomeEl.classList.add("welcome-exiting");
         }
-      }, 1720);
+      }, Math.max(500, welcomeDurationMs - 280));
 
       setTimeout(() => {
         const welcomeEl = document.getElementById("step-welcome");
         if (welcomeEl && !welcomeEl.classList.contains("hidden")) {
           enterDirectly();
         }
-      }, 2000);
+      }, welcomeDurationMs);
 
       document.getElementById("btn-switch-lang").addEventListener("click", () => {
         document.getElementById("lang-modal").classList.remove("hidden");
