@@ -974,7 +974,8 @@
         photos: [],
         comments: [],
         scans: [],
-        selectedEditLang: "bn"
+        selectedEditLang: "bn",
+        kvActive: false
       };
 
       function escapeHtml(str) {
@@ -1028,6 +1029,84 @@
 
       function notifySync(col) {
         if (syncChannel) syncChannel.postMessage({ type: "sync", collection: col, ts: Date.now() });
+      }
+
+      function applyStoreSnapshot(data) {
+        if (!data || typeof data !== "object") return;
+        if (data.settings) {
+          state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          writeLocal("settings", state.settings);
+        }
+        if (Array.isArray(data.languages) && data.languages.length > 0) {
+          state.languages = data.languages;
+          writeLocal("languages", state.languages);
+        }
+        if (Array.isArray(data.translations) && data.translations.length > 0) {
+          state.translations = data.translations;
+          writeLocal("translations", state.translations);
+        }
+        if (Array.isArray(data.photos)) {
+          state.photos = data.photos;
+          writeLocal("photos", state.photos);
+        }
+        if (Array.isArray(data.comments)) {
+          state.comments = data.comments;
+          writeLocal("comments", state.comments);
+        }
+        if (Array.isArray(data.scans)) {
+          state.scans = data.scans;
+          writeLocal("scans", state.scans);
+        }
+        renderAll();
+      }
+
+      async function getAdminAuthToken() {
+        if (isFirebaseConfigured && fbContext?.auth?.currentUser) {
+          return await fbContext.auth.currentUser.getIdToken();
+        }
+        return PREVIEW_ADMIN_PASS;
+      }
+
+      async function fetchKvStore() {
+        try {
+          const res = await fetch("/api/store", { cache: "no-store" });
+          const ct = res.headers.get("content-type") || "";
+          if (!res.ok || !ct.includes("application/json")) return false;
+          const json = await res.json();
+          if (json.kvAvailable && json.data) {
+            state.kvActive = true;
+            applyStoreSnapshot(json.data);
+            return true;
+          }
+        } catch {
+          // Local preview mode without Cloudflare Pages Functions
+        }
+        return false;
+      }
+
+      async function postKvStore(action, payload) {
+        const token = await getAdminAuthToken();
+        const res = await fetch("/api/store", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ action, payload })
+        });
+        const ct = res.headers.get("content-type") || "";
+        if (!ct.includes("application/json")) {
+          throw new Error("KV API unavailable");
+        }
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || "Failed to save to Cloudflare KV");
+        }
+        if (json.kvAvailable && json.data) {
+          state.kvActive = true;
+          applyStoreSnapshot(json.data);
+        }
+        return json;
       }
 
       function showToast(msg, type = "success") {
@@ -1448,46 +1527,92 @@
       }
 
       // -----------------------------------------------------------------------
-      // Persistence Mutations (Firebase or Local Live Sync)
+      // Persistence Mutations (Cloudflare KV + Firebase + Local Live Sync)
       // -----------------------------------------------------------------------
       async function saveSettings(newSettings) {
         state.settings = { ...state.settings, ...newSettings };
         writeLocal("settings", state.settings);
 
+        let savedRemotely = false;
+        if (state.kvActive) {
+          await postKvStore("save_settings", state.settings);
+          savedRemotely = true;
+        }
+
         if (isFirebaseConfigured && fbContext) {
-          const { doc, setDoc } = fbContext.fs;
-          await setDoc(doc(fbContext.db, "settings", "main"), state.settings, { merge: true });
-        } else {
+          try {
+            const { doc, setDoc } = fbContext.fs;
+            await setDoc(doc(fbContext.db, "settings", "main"), state.settings, { merge: true });
+            savedRemotely = true;
+          } catch (err) {
+            if (!savedRemotely) throw err;
+            console.warn("Firestore settings sync warning (saved to KV):", err);
+          }
+        }
+
+        if (!savedRemotely) {
           notifySync("settings");
         }
       }
 
       async function handleCommentAction(cid, action) {
-        if (action === "delete") {
+        try {
+          if (action === "delete") {
+            let savedRemotely = false;
+            if (state.kvActive) {
+              await postKvStore("delete_comment", { id: cid });
+              savedRemotely = true;
+            }
+            if (isFirebaseConfigured && fbContext) {
+              try {
+                const { doc, deleteDoc } = fbContext.fs;
+                await deleteDoc(doc(fbContext.db, "comments", cid));
+                savedRemotely = true;
+              } catch (err) {
+                if (!savedRemotely) throw err;
+                console.warn("Firestore delete_comment warning (saved to KV):", err);
+              }
+            }
+            if (!savedRemotely) {
+              state.comments = state.comments.filter((c) => c.id !== cid);
+              writeLocal("comments", state.comments);
+              notifySync("comments");
+              renderAll();
+            }
+            showToast("Comment deleted.");
+            return;
+          }
+
+          const newStatus = action === "approve" ? "approved" : "rejected";
+          let savedRemotely = false;
+          if (state.kvActive) {
+            await postKvStore("update_comment", { id: cid, status: newStatus });
+            savedRemotely = true;
+          }
           if (isFirebaseConfigured && fbContext) {
-            const { doc, deleteDoc } = fbContext.fs;
-            await deleteDoc(doc(fbContext.db, "comments", cid));
-          } else {
-            state.comments = state.comments.filter((c) => c.id !== cid);
+            try {
+              const { doc, updateDoc } = fbContext.fs;
+              await updateDoc(doc(fbContext.db, "comments", cid), { status: newStatus });
+              savedRemotely = true;
+            } catch (err) {
+              if (!savedRemotely) throw err;
+              console.warn("Firestore update_comment warning (saved to KV):", err);
+            }
+          }
+          if (!savedRemotely) {
+            state.comments = state.comments.map((c) => (c.id === cid ? { ...c, status: newStatus } : c));
             writeLocal("comments", state.comments);
             notifySync("comments");
             renderAll();
           }
-          showToast("Comment deleted.");
-          return;
+          showToast(
+            newStatus === "approved"
+              ? "Comment restored — now live on projector wall!"
+              : "Comment hidden from projector wall."
+          );
+        } catch (err) {
+          showToast("Action failed: " + (err.message || "Check permissions"), "error");
         }
-
-        const newStatus = action === "approve" ? "approved" : "rejected";
-        if (isFirebaseConfigured && fbContext) {
-          const { doc, updateDoc } = fbContext.fs;
-          await updateDoc(doc(fbContext.db, "comments", cid), { status: newStatus });
-        } else {
-          state.comments = state.comments.map((c) => (c.id === cid ? { ...c, status: newStatus } : c));
-          writeLocal("comments", state.comments);
-          notifySync("comments");
-          renderAll();
-        }
-        showToast(newStatus === "approved" ? "Comment restored — now live on projector wall!" : "Comment hidden from projector wall.");
       }
 
       async function handlePhotoAction(pid, action) {
@@ -1497,47 +1622,82 @@
         const idx = sorted.findIndex((p) => p.id === pid);
         if (idx === -1) return;
 
-        if (action === "delete") {
-          if (isFirebaseConfigured && fbContext) {
-            const { doc, deleteDoc } = fbContext.fs;
-            await deleteDoc(doc(fbContext.db, "photos", pid));
-          } else {
-            state.photos = state.photos.filter((p) => p.id !== pid);
-            writeLocal("photos", state.photos);
-            notifySync("photos");
-            renderAll();
+        try {
+          if (action === "delete") {
+            let savedRemotely = false;
+            if (state.kvActive) {
+              await postKvStore("delete_photo", { id: pid });
+              savedRemotely = true;
+            }
+            if (isFirebaseConfigured && fbContext) {
+              try {
+                const { doc, deleteDoc } = fbContext.fs;
+                await deleteDoc(doc(fbContext.db, "photos", pid));
+                savedRemotely = true;
+              } catch (err) {
+                if (!savedRemotely) throw err;
+                console.warn("Firestore delete_photo warning (saved to KV):", err);
+              }
+            }
+            if (!savedRemotely) {
+              state.photos = state.photos.filter((p) => p.id !== pid);
+              writeLocal("photos", state.photos);
+              notifySync("photos");
+              renderAll();
+            }
+            showToast("Photo removed from gallery.");
+            return;
           }
-          showToast("Photo removed from gallery.");
-          return;
-        }
 
-        if (action === "up" || action === "down") {
-          const swapIdx = action === "up" ? idx - 1 : idx + 1;
-          if (swapIdx < 0 || swapIdx >= sorted.length) return;
-          const a = sorted[idx];
-          const b = sorted[swapIdx];
-          const aOrder = Number(a.sort_order) || idx + 1;
-          const bOrder = Number(b.sort_order) || swapIdx + 1;
+          if (action === "up" || action === "down") {
+            const swapIdx = action === "up" ? idx - 1 : idx + 1;
+            if (swapIdx < 0 || swapIdx >= sorted.length) return;
+            const a = sorted[idx];
+            const b = sorted[swapIdx];
+            const aOrder = Number(a.sort_order) || idx + 1;
+            const bOrder = Number(b.sort_order) || swapIdx + 1;
+            const nextAOrder = bOrder === aOrder ? swapIdx + 1 : bOrder;
+            const nextBOrder = aOrder === bOrder ? idx + 1 : aOrder;
 
-          if (isFirebaseConfigured && fbContext) {
-            const { doc, updateDoc } = fbContext.fs;
-            await updateDoc(doc(fbContext.db, "photos", a.id), { sort_order: bOrder === aOrder ? swapIdx + 1 : bOrder });
-            await updateDoc(doc(fbContext.db, "photos", b.id), { sort_order: aOrder === bOrder ? idx + 1 : aOrder });
-          } else {
-            state.photos = state.photos.map((p) => {
-              if (p.id === a.id) return { ...p, sort_order: bOrder === aOrder ? swapIdx + 1 : bOrder };
-              if (p.id === b.id) return { ...p, sort_order: aOrder === bOrder ? idx + 1 : aOrder };
-              return p;
-            });
-            writeLocal("photos", state.photos);
-            notifySync("photos");
-            renderAll();
+            let savedRemotely = false;
+            if (state.kvActive) {
+              await postKvStore("reorder_photos", {
+                updates: [
+                  { id: a.id, sort_order: nextAOrder },
+                  { id: b.id, sort_order: nextBOrder }
+                ]
+              });
+              savedRemotely = true;
+            }
+            if (isFirebaseConfigured && fbContext) {
+              try {
+                const { doc, updateDoc } = fbContext.fs;
+                await updateDoc(doc(fbContext.db, "photos", a.id), { sort_order: nextAOrder });
+                await updateDoc(doc(fbContext.db, "photos", b.id), { sort_order: nextBOrder });
+                savedRemotely = true;
+              } catch (err) {
+                if (!savedRemotely) throw err;
+                console.warn("Firestore reorder warning (saved to KV):", err);
+              }
+            }
+            if (!savedRemotely) {
+              state.photos = state.photos.map((p) => {
+                if (p.id === a.id) return { ...p, sort_order: nextAOrder };
+                if (p.id === b.id) return { ...p, sort_order: nextBOrder };
+                return p;
+              });
+              writeLocal("photos", state.photos);
+              notifySync("photos");
+              renderAll();
+            }
+            return;
           }
-          return;
-        }
 
-        if (action === "edit") {
-          openEditPhotoModal(sorted[idx]);
+          if (action === "edit") {
+            openEditPhotoModal(sorted[idx]);
+          }
+        } catch (err) {
+          showToast("Photo action failed: " + (err.message || "Check permissions"), "error");
         }
       }
 
@@ -1579,31 +1739,59 @@
         const lang = state.languages.find((l) => (l.id || l.code) === lid);
         if (!lang) return;
 
-        if (action === "toggle") {
-          const nextActive = lang.active === false;
-          if (isFirebaseConfigured && fbContext) {
-            const { doc, updateDoc } = fbContext.fs;
-            await updateDoc(doc(fbContext.db, "languages", lid), { active: nextActive });
-          } else {
-            state.languages = state.languages.map((l) =>
-              (l.id || l.code) === lid ? { ...l, active: nextActive } : l
-            );
-            writeLocal("languages", state.languages);
-            notifySync("languages");
-            renderAll();
+        try {
+          if (action === "toggle") {
+            const nextActive = lang.active === false;
+            let savedRemotely = false;
+            if (state.kvActive) {
+              await postKvStore("toggle_language", { id: lid, active: nextActive });
+              savedRemotely = true;
+            }
+            if (isFirebaseConfigured && fbContext) {
+              try {
+                const { doc, updateDoc } = fbContext.fs;
+                await updateDoc(doc(fbContext.db, "languages", lid), { active: nextActive });
+                savedRemotely = true;
+              } catch (err) {
+                if (!savedRemotely) throw err;
+                console.warn("Firestore toggle_language warning (saved to KV):", err);
+              }
+            }
+            if (!savedRemotely) {
+              state.languages = state.languages.map((l) =>
+                (l.id || l.code) === lid ? { ...l, active: nextActive } : l
+              );
+              writeLocal("languages", state.languages);
+              notifySync("languages");
+              renderAll();
+            }
+            showToast(`${lang.name} turned ${nextActive ? "On" : "Off"}.`);
+          } else if (action === "delete" && lang.code !== "en") {
+            let savedRemotely = false;
+            if (state.kvActive) {
+              await postKvStore("delete_language", { id: lid });
+              savedRemotely = true;
+            }
+            if (isFirebaseConfigured && fbContext) {
+              try {
+                const { doc, deleteDoc } = fbContext.fs;
+                await deleteDoc(doc(fbContext.db, "languages", lid));
+                savedRemotely = true;
+              } catch (err) {
+                if (!savedRemotely) throw err;
+                console.warn("Firestore delete_language warning (saved to KV):", err);
+              }
+            }
+            if (!savedRemotely) {
+              state.languages = state.languages.filter((l) => (l.id || l.code) !== lid);
+              writeLocal("languages", state.languages);
+              notifySync("languages");
+              renderAll();
+            }
+            showToast(`${lang.name} deleted.`);
           }
-          showToast(`${lang.name} turned ${nextActive ? "On" : "Off"}.`);
-        } else if (action === "delete" && lang.code !== "en") {
-          if (isFirebaseConfigured && fbContext) {
-            const { doc, deleteDoc } = fbContext.fs;
-            await deleteDoc(doc(fbContext.db, "languages", lid));
-          } else {
-            state.languages = state.languages.filter((l) => (l.id || l.code) !== lid);
-            writeLocal("languages", state.languages);
-            notifySync("languages");
-            renderAll();
-          }
-          showToast(`${lang.name} deleted.`);
+        } catch (err) {
+          showToast("Language update failed: " + (err.message || "Check permissions"), "error");
         }
       }
 
@@ -1631,10 +1819,14 @@
       });
 
       document.getElementById("btn-quick-wall-toggle").addEventListener("click", async () => {
-        await saveSettings({ wall_active: state.settings.wall_active === false });
-        renderOverviewAndKpis();
-        populateSettingsForm();
-        showToast(state.settings.wall_active ? "Projector Wall is now Active." : "Projector Wall paused.");
+        try {
+          await saveSettings({ wall_active: state.settings.wall_active === false });
+          renderOverviewAndKpis();
+          populateSettingsForm();
+          showToast(state.settings.wall_active ? "Projector Wall is now Active." : "Projector Wall paused.");
+        } catch (err) {
+          showToast("Could not update wall status: " + (err.message || "Check permissions"), "error");
+        }
       });
 
       // Photo preview & Cloudinary direct unsigned upload
@@ -1773,14 +1965,28 @@
             docPayload[`description_${lang.code}`] = descEn ? await translateText(descEn, lang.code) : "";
           }
 
+          const id = "photo_" + Date.now();
+          let savedRemotely = false;
+          if (state.kvActive) {
+            await postKvStore("add_photo", { id, ...docPayload });
+            savedRemotely = true;
+          }
+
           if (isFirebaseConfigured && fbContext) {
-            const { collection, addDoc, serverTimestamp } = fbContext.fs;
-            await addDoc(collection(fbContext.db, "photos"), {
-              ...docPayload,
-              created_at: serverTimestamp()
-            });
-          } else {
-            const id = "photo_" + Date.now();
+            try {
+              const { collection, addDoc, serverTimestamp } = fbContext.fs;
+              await addDoc(collection(fbContext.db, "photos"), {
+                ...docPayload,
+                created_at: serverTimestamp()
+              });
+              savedRemotely = true;
+            } catch (err) {
+              if (!savedRemotely) throw err;
+              console.warn("Firestore add_photo warning (saved to KV):", err);
+            }
+          }
+
+          if (!savedRemotely) {
             state.photos.push({ id, ...docPayload });
             writeLocal("photos", state.photos);
             notifySync("photos");
@@ -1792,6 +1998,8 @@
           document.getElementById("photo-add-preview").classList.add("hidden");
           document.getElementById("photo-add-preview-placeholder").classList.remove("hidden");
           showToast("Photo saved and auto-translated for all active languages.");
+        } catch (err) {
+          showToast("Failed to save photo: " + (err.message || "Check permissions"), "error");
         } finally {
           btn.disabled = false;
           btn.textContent = "Save & Auto-Translate Photo";
@@ -1835,17 +2043,33 @@
           updates[el.getAttribute("data-edit-field")] = el.value.trim();
         });
 
-        if (isFirebaseConfigured && fbContext) {
-          const { doc, updateDoc } = fbContext.fs;
-          await updateDoc(doc(fbContext.db, "photos", pid), updates);
-        } else {
-          state.photos = state.photos.map((p) => (p.id === pid ? { ...p, ...updates } : p));
-          writeLocal("photos", state.photos);
-          notifySync("photos");
-          renderAll();
+        try {
+          let savedRemotely = false;
+          if (state.kvActive) {
+            await postKvStore("update_photo", { id: pid, ...updates });
+            savedRemotely = true;
+          }
+          if (isFirebaseConfigured && fbContext) {
+            try {
+              const { doc, updateDoc } = fbContext.fs;
+              await updateDoc(doc(fbContext.db, "photos", pid), updates);
+              savedRemotely = true;
+            } catch (err) {
+              if (!savedRemotely) throw err;
+              console.warn("Firestore update_photo warning (saved to KV):", err);
+            }
+          }
+          if (!savedRemotely) {
+            state.photos = state.photos.map((p) => (p.id === pid ? { ...p, ...updates } : p));
+            writeLocal("photos", state.photos);
+            notifySync("photos");
+            renderAll();
+          }
+          document.getElementById("edit-photo-modal").classList.add("hidden");
+          showToast("Photo details and translations updated.");
+        } catch (err) {
+          showToast("Failed to update photo: " + (err.message || "Check permissions"), "error");
         }
-        document.getElementById("edit-photo-modal").classList.add("hidden");
-        showToast("Photo details and translations updated.");
       });
 
       // Add Language + Auto-Translate everything
@@ -1910,19 +2134,37 @@
             });
           }
 
+          let savedRemotely = false;
+          if (state.kvActive) {
+            await postKvStore("add_language", {
+              language: newLangDoc,
+              translations: updatedTranslations,
+              photos: updatedPhotos
+            });
+            savedRemotely = true;
+          }
+
           if (isFirebaseConfigured && fbContext) {
-            const { doc, setDoc, updateDoc } = fbContext.fs;
-            await setDoc(doc(fbContext.db, "languages", langObj.code), newLangDoc);
-            for (const row of updatedTranslations) {
-              await setDoc(doc(fbContext.db, "translations", row.key), { [langObj.code]: row[langObj.code] }, { merge: true });
+            try {
+              const { doc, setDoc, updateDoc } = fbContext.fs;
+              await setDoc(doc(fbContext.db, "languages", langObj.code), newLangDoc);
+              for (const row of updatedTranslations) {
+                await setDoc(doc(fbContext.db, "translations", row.key), { [langObj.code]: row[langObj.code] }, { merge: true });
+              }
+              for (const p of updatedPhotos) {
+                await updateDoc(doc(fbContext.db, "photos", p.id), {
+                  [`title_${langObj.code}`]: p[`title_${langObj.code}`],
+                  [`description_${langObj.code}`]: p[`description_${langObj.code}`]
+                });
+              }
+              savedRemotely = true;
+            } catch (err) {
+              if (!savedRemotely) throw err;
+              console.warn("Firestore add_language warning (saved to KV):", err);
             }
-            for (const p of updatedPhotos) {
-              await updateDoc(doc(fbContext.db, "photos", p.id), {
-                [`title_${langObj.code}`]: p[`title_${langObj.code}`],
-                [`description_${langObj.code}`]: p[`description_${langObj.code}`]
-              });
-            }
-          } else {
+          }
+
+          if (!savedRemotely) {
             state.languages.push(newLangDoc);
             state.translations = updatedTranslations;
             state.photos = updatedPhotos;
@@ -1935,6 +2177,8 @@
           }
 
           showToast(`Added ${langObj.name} and auto-translated all texts and photos!`);
+        } catch (err) {
+          showToast("Failed to add language: " + (err.message || "Check permissions"), "error");
         } finally {
           btn.disabled = false;
           btn.textContent = "+ Add & Auto-Translate";
@@ -1958,16 +2202,32 @@
           [langCode]: map[row.key] || row[langCode]
         }));
 
-        if (isFirebaseConfigured && fbContext) {
-          const { doc, setDoc } = fbContext.fs;
-          for (const key of Object.keys(map)) {
-            await setDoc(doc(fbContext.db, "translations", key), { [langCode]: map[key] }, { merge: true });
+        try {
+          let savedRemotely = false;
+          if (state.kvActive) {
+            await postKvStore("save_translations", { langCode, map });
+            savedRemotely = true;
           }
-        } else {
-          writeLocal("translations", state.translations);
-          notifySync("translations");
+          if (isFirebaseConfigured && fbContext) {
+            try {
+              const { doc, setDoc } = fbContext.fs;
+              for (const key of Object.keys(map)) {
+                await setDoc(doc(fbContext.db, "translations", key), { [langCode]: map[key] }, { merge: true });
+              }
+              savedRemotely = true;
+            } catch (err) {
+              if (!savedRemotely) throw err;
+              console.warn("Firestore save_translations warning (saved to KV):", err);
+            }
+          }
+          if (!savedRemotely) {
+            writeLocal("translations", state.translations);
+            notifySync("translations");
+          }
+          showToast(`Saved ${langCode.toUpperCase()} translations.`);
+        } catch (err) {
+          showToast("Failed to save translations: " + (err.message || "Check permissions"), "error");
         }
-        showToast(`Saved ${langCode.toUpperCase()} translations.`);
       });
 
       // Theme & Content Editor
@@ -1990,16 +2250,20 @@
       });
 
       document.getElementById("btn-reset-theme").addEventListener("click", async () => {
-        await saveSettings({
-          header_color: "#006A4E",
-          header_text_color: "#FFFFFF",
-          body_color: "#FFF9F0",
-          body_text_color: "#111827",
-          button_color: "#F42A41",
-          photo_card_color: "#FFFFFF"
-        });
-        populateSettingsForm();
-        showToast("Theme reset to Bangladesh defaults.");
+        try {
+          await saveSettings({
+            header_color: "#006A4E",
+            header_text_color: "#FFFFFF",
+            body_color: "#FFF9F0",
+            body_text_color: "#111827",
+            button_color: "#F42A41",
+            photo_card_color: "#FFFFFF"
+          });
+          populateSettingsForm();
+          showToast("Theme reset to Bangladesh defaults.");
+        } catch (err) {
+          showToast("Reset failed: " + (err.message || "Check permissions"), "error");
+        }
       });
 
       document.getElementById("settings-form").addEventListener("submit", async (e) => {
@@ -2041,16 +2305,32 @@
             ? state.translations.map((t) => (t.key === "welcome_text" ? welcomeRow : t))
             : [...state.translations, welcomeRow];
 
+          let savedRemotely = false;
+          if (state.kvActive) {
+            await postKvStore("save_translation_row", { row: welcomeRow });
+            savedRemotely = true;
+          }
+
           if (isFirebaseConfigured && fbContext) {
-            const { doc, setDoc } = fbContext.fs;
-            await setDoc(doc(fbContext.db, "translations", "welcome_text"), welcomeRow, { merge: true });
-          } else {
+            try {
+              const { doc, setDoc } = fbContext.fs;
+              await setDoc(doc(fbContext.db, "translations", "welcome_text"), welcomeRow, { merge: true });
+              savedRemotely = true;
+            } catch (err) {
+              if (!savedRemotely) throw err;
+              console.warn("Firestore welcome_text warning (saved to KV):", err);
+            }
+          }
+
+          if (!savedRemotely) {
             writeLocal("translations", state.translations);
             notifySync("settings");
           }
 
           renderAll();
           showToast("Theme, settings, and translated Welcome Text saved.");
+        } catch (err) {
+          showToast("Failed to save settings: " + (err.message || "Check permissions"), "error");
         } finally {
           btn.disabled = false;
           btn.textContent = "Save Theme & Content";
@@ -2109,9 +2389,14 @@
       document.getElementById("btn-init-firestore")?.addEventListener("click", seedFirestoreDefaults);
 
       async function bootAdmin() {
+        const hasKv = await fetchKvStore();
+
         if (isFirebaseConfigured) {
-          document.getElementById("admin-mode-label").textContent =
-            window.__BANBATT_FIREBASE_CONFIG__?.apiKey ? "Firebase Live (Cloudflare Env)" : "Firebase Live";
+          document.getElementById("admin-mode-label").textContent = hasKv
+            ? "Cloudflare KV + Firebase"
+            : window.__BANBATT_FIREBASE_CONFIG__?.apiKey
+            ? "Firebase Live (Cloudflare Env)"
+            : "Firebase Live";
           const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
           const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
           const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
@@ -2122,42 +2407,85 @@
           fbContext = { auth, db, authMod, fs: fsMod };
 
           let listenersStarted = false;
-          authMod.onAuthStateChanged(auth, (user) => {
+          authMod.onAuthStateChanged(auth, async (user) => {
             showDashboard(Boolean(user));
             if (user && !listenersStarted) {
               listenersStarted = true;
-              fsMod.onSnapshot(fsMod.doc(db, "settings", "main"), (snap) => {
-                if (snap.exists()) {
-                  state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+              if (state.kvActive) {
+                await fetchKvStore();
+                setInterval(fetchKvStore, 5000);
+              }
+              fsMod.onSnapshot(
+                fsMod.doc(db, "settings", "main"),
+                (snap) => {
+                  if (snap.exists()) {
+                    state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+                    renderAll();
+                  }
+                },
+                (err) => console.warn("Admin settings snapshot warning:", err)
+              );
+              fsMod.onSnapshot(
+                fsMod.collection(db, "languages"),
+                (snap) => {
+                  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                  if (!state.kvActive || list.length > 0) {
+                    state.languages = list;
+                  }
+                  const initBanner = document.getElementById("firebase-init-banner");
+                  if (!state.kvActive && state.languages.length === 0) {
+                    initBanner.classList.remove("hidden");
+                  } else {
+                    initBanner.classList.add("hidden");
+                  }
                   renderAll();
-                }
-              });
-              fsMod.onSnapshot(fsMod.collection(db, "languages"), (snap) => {
-                state.languages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                const initBanner = document.getElementById("firebase-init-banner");
-                if (state.languages.length === 0) {
-                  initBanner.classList.remove("hidden");
-                } else {
-                  initBanner.classList.add("hidden");
-                }
-                renderAll();
-              });
-              fsMod.onSnapshot(fsMod.collection(db, "translations"), (snap) => {
-                state.translations = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                renderAll();
-              });
-              fsMod.onSnapshot(fsMod.collection(db, "photos"), (snap) => {
-                state.photos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                renderAll();
-              });
-              fsMod.onSnapshot(fsMod.collection(db, "comments"), (snap) => {
-                state.comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                renderAll();
-              });
-              fsMod.onSnapshot(fsMod.collection(db, "scans"), (snap) => {
-                state.scans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                renderAll();
-              });
+                },
+                (err) => console.warn("Admin languages snapshot warning:", err)
+              );
+              fsMod.onSnapshot(
+                fsMod.collection(db, "translations"),
+                (snap) => {
+                  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                  if (!state.kvActive || list.length > 0) {
+                    state.translations = list;
+                    renderAll();
+                  }
+                },
+                (err) => console.warn("Admin translations snapshot warning:", err)
+              );
+              fsMod.onSnapshot(
+                fsMod.collection(db, "photos"),
+                (snap) => {
+                  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                  if (!state.kvActive || list.length > 0) {
+                    state.photos = list;
+                    renderAll();
+                  }
+                },
+                (err) => console.warn("Admin photos snapshot warning:", err)
+              );
+              fsMod.onSnapshot(
+                fsMod.collection(db, "comments"),
+                (snap) => {
+                  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                  if (!state.kvActive || list.length > 0) {
+                    state.comments = list;
+                    renderAll();
+                  }
+                },
+                (err) => console.warn("Admin comments snapshot warning:", err)
+              );
+              fsMod.onSnapshot(
+                fsMod.collection(db, "scans"),
+                (snap) => {
+                  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                  if (!state.kvActive || list.length > 0) {
+                    state.scans = list;
+                    renderAll();
+                  }
+                },
+                (err) => console.warn("Admin scans snapshot warning:", err)
+              );
             }
           });
 
@@ -2179,8 +2507,10 @@
           document.getElementById("btn-logout").addEventListener("click", doLogout);
           document.getElementById("btn-logout-mobile").addEventListener("click", doLogout);
         } else {
-          // Local Live Sync Mode
-          document.getElementById("admin-mode-label").textContent = "Local Live Sync";
+          // Cloudflare KV Live or Local Live Sync Mode
+          document.getElementById("admin-mode-label").textContent = hasKv
+            ? "Cloudflare KV Live"
+            : "Local Live Sync";
           document.getElementById("local-auth-hint").classList.remove("hidden");
 
           document.getElementById("btn-fill-demo").addEventListener("click", () => {
@@ -2188,10 +2518,14 @@
             document.getElementById("login-password").value = PREVIEW_ADMIN_PASS;
           });
 
-          loadLocalData();
+          if (!hasKv) {
+            loadLocalData();
+          } else {
+            setInterval(fetchKvStore, 5000);
+          }
           showDashboard(sessionStorage.getItem("banbatt_admin_logged_in") === "1");
 
-          document.getElementById("login-form").addEventListener("submit", (e) => {
+          document.getElementById("login-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             const email = document.getElementById("login-email").value.trim().toLowerCase();
             const pass = document.getElementById("login-password").value;
@@ -2199,7 +2533,11 @@
             if (email === PREVIEW_ADMIN_EMAIL && pass === PREVIEW_ADMIN_PASS) {
               errEl.classList.add("hidden");
               sessionStorage.setItem("banbatt_admin_logged_in", "1");
-              loadLocalData();
+              if (state.kvActive) {
+                await fetchKvStore();
+              } else {
+                loadLocalData();
+              }
               showDashboard(true);
             } else {
               errEl.textContent = "Invalid credentials. Use the preview credentials shown below.";
@@ -2214,14 +2552,16 @@
           document.getElementById("btn-logout").addEventListener("click", doLogout);
           document.getElementById("btn-logout-mobile").addEventListener("click", doLogout);
 
-          if (syncChannel) {
-            syncChannel.onmessage = () => loadLocalData();
-          }
-          window.addEventListener("storage", (e) => {
-            if (e.key && e.key.startsWith(STORE_PREFIX)) {
-              loadLocalData();
+          if (!hasKv) {
+            if (syncChannel) {
+              syncChannel.onmessage = () => loadLocalData();
             }
-          });
+            window.addEventListener("storage", (e) => {
+              if (e.key && e.key.startsWith(STORE_PREFIX)) {
+                loadLocalData();
+              }
+            });
+          }
         }
       }
 

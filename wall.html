@@ -266,7 +266,8 @@
         scans: [],
         seenApprovedIds: new Set(),
         firstRenderDone: false,
-        autoScrollPaused: false
+        autoScrollPaused: false,
+        kvActive: false
       };
 
       const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
@@ -414,9 +415,48 @@
         renderWall();
       }
 
+      function applyStoreSnapshot(data) {
+        if (!data || typeof data !== "object") return;
+        if (data.settings) {
+          state.settings = { ...state.settings, ...data.settings };
+          writeLocal("settings", state.settings);
+        }
+        if (Array.isArray(data.comments)) {
+          state.comments = data.comments;
+          writeLocal("comments", state.comments);
+        }
+        if (Array.isArray(data.scans)) {
+          state.scans = data.scans;
+          writeLocal("scans", state.scans);
+        }
+        renderWall();
+      }
+
+      async function fetchKvStore() {
+        try {
+          const res = await fetch("/api/store", { cache: "no-store" });
+          const ct = res.headers.get("content-type") || "";
+          if (!res.ok || !ct.includes("application/json")) return false;
+          const json = await res.json();
+          if (json.kvAvailable && json.data) {
+            state.kvActive = true;
+            applyStoreSnapshot(json.data);
+            return true;
+          }
+        } catch {
+          // Local preview mode without Cloudflare Pages Functions
+        }
+        return false;
+      }
+
       async function initWall() {
         setupDynamicQr();
         loadFromLocal();
+
+        const hasKv = await fetchKvStore();
+        if (hasKv) {
+          setInterval(fetchKvStore, 2000);
+        }
 
         if (isFirebaseConfigured) {
           try {
@@ -441,9 +481,12 @@
             fsMod.onSnapshot(
               fsMod.collection(db, "comments"),
               (snap) => {
-                state.comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                writeLocal("comments", state.comments);
-                renderWall();
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!state.kvActive || list.length > 0) {
+                  state.comments = list;
+                  writeLocal("comments", state.comments);
+                  renderWall();
+                }
               },
               (err) => console.warn("Wall comments error (using cache):", err)
             );
@@ -451,16 +494,19 @@
             fsMod.onSnapshot(
               fsMod.collection(db, "scans"),
               (snap) => {
-                state.scans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                writeLocal("scans", state.scans);
-                renderWall();
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!state.kvActive || list.length > 0) {
+                  state.scans = list;
+                  writeLocal("scans", state.scans);
+                  renderWall();
+                }
               },
               (err) => console.warn("Wall scans error (using cache):", err)
             );
           } catch (err) {
             console.warn("Firebase fallback to local cache:", err);
           }
-        } else {
+        } else if (!hasKv) {
           if (syncChannel) {
             syncChannel.onmessage = () => loadFromLocal();
           }

@@ -699,7 +699,8 @@
         scans: [],
         lang: localStorage.getItem("banbatt_visitor_lang") || "en",
         scanLoggedThisSession: false,
-        modalPhoto: null
+        modalPhoto: null,
+        kvActive: false
       };
 
       const isFirebaseConfigured =
@@ -709,6 +710,7 @@
         firebaseConfig.projectId !== "PASTE_HERE";
 
       let fbContext = null;
+      let initDataPromise = Promise.resolve();
       const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
 
       function escapeHtml(str) {
@@ -777,6 +779,73 @@
         state.comments = readLocal("comments", DEFAULT_COMMENTS);
         state.scans = readLocal("scans", DEFAULT_SCANS);
         renderAll();
+      }
+
+      function applyStoreSnapshot(data) {
+        if (!data || typeof data !== "object") return;
+        if (data.settings) {
+          state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          writeLocal("settings", state.settings);
+        }
+        if (Array.isArray(data.languages) && data.languages.length > 0) {
+          state.languages = data.languages;
+          writeLocal("languages", state.languages);
+        }
+        if (Array.isArray(data.translations) && data.translations.length > 0) {
+          state.translations = data.translations;
+          writeLocal("translations", state.translations);
+        }
+        if (Array.isArray(data.photos)) {
+          state.photos = data.photos;
+          writeLocal("photos", state.photos);
+        }
+        if (Array.isArray(data.comments)) {
+          state.comments = data.comments;
+          writeLocal("comments", state.comments);
+        }
+        if (Array.isArray(data.scans)) {
+          state.scans = data.scans;
+          writeLocal("scans", state.scans);
+        }
+        renderAll();
+      }
+
+      async function fetchKvStore() {
+        try {
+          const res = await fetch("/api/store", { cache: "no-store" });
+          const ct = res.headers.get("content-type") || "";
+          if (!res.ok || !ct.includes("application/json")) return false;
+          const json = await res.json();
+          if (json.kvAvailable && json.data) {
+            state.kvActive = true;
+            applyStoreSnapshot(json.data);
+            return true;
+          }
+        } catch {
+          // Not running on Cloudflare Pages Functions
+        }
+        return false;
+      }
+
+      async function postKvStore(action, payload) {
+        const res = await fetch("/api/store", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, payload })
+        });
+        const ct = res.headers.get("content-type") || "";
+        if (!ct.includes("application/json")) {
+          throw new Error("KV endpoint unavailable");
+        }
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || "Failed to save to server");
+        }
+        if (json.kvAvailable && json.data) {
+          state.kvActive = true;
+          applyStoreSnapshot(json.data);
+        }
+        return json;
       }
 
       function t(key, fallback = "") {
@@ -1000,10 +1069,22 @@
       async function recordScan(langCode) {
         if (state.scanLoggedThisSession) return;
         state.scanLoggedThisSession = true;
+        await initDataPromise;
+
         const scanDoc = {
           language_selected: langCode,
           created_at: Date.now()
         };
+
+        let savedRemotely = false;
+        if (state.kvActive) {
+          try {
+            await postKvStore("record_scan", { language_selected: langCode });
+            savedRemotely = true;
+          } catch (err) {
+            console.warn("KV scan log failed:", err);
+          }
+        }
 
         if (isFirebaseConfigured && fbContext) {
           try {
@@ -1012,10 +1093,13 @@
               language_selected: langCode,
               created_at: serverTimestamp()
             });
+            savedRemotely = true;
           } catch (err) {
-            console.warn("Scan log failed:", err);
+            console.warn("Firebase scan log failed:", err);
           }
-        } else {
+        }
+
+        if (!savedRemotely) {
           const scans = readLocal("scans", DEFAULT_SCANS);
           scans.push({ id: "scan_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), ...scanDoc });
           writeLocal("scans", scans);
@@ -1113,6 +1197,25 @@
         const safeName = (rawName || "Guest").slice(0, 60);
         const safeMsg = rawMsg.slice(0, 400);
 
+        await initDataPromise;
+        let savedRemotely = false;
+
+        if (state.kvActive) {
+          try {
+            await postKvStore("add_comment", {
+              name: safeName,
+              message: safeMsg,
+              language: state.lang
+            });
+            savedRemotely = true;
+          } catch (err) {
+            console.error("KV comment submit failed:", err);
+            fbEl.textContent = err.message || "Unable to send right now. Please try again.";
+            fbEl.classList.add("text-red-600");
+            return;
+          }
+        }
+
         if (isFirebaseConfigured && fbContext) {
           try {
             const { collection, addDoc, serverTimestamp } = fbContext.fs;
@@ -1123,13 +1226,18 @@
               status: "approved",
               created_at: serverTimestamp()
             });
+            savedRemotely = true;
           } catch (err) {
-            console.error("Comment submit failed:", err);
-            fbEl.textContent = "Unable to send right now. Please try again.";
-            fbEl.classList.add("text-red-600");
-            return;
+            console.error("Firebase comment submit failed:", err);
+            if (!savedRemotely) {
+              fbEl.textContent = "Unable to send right now. Please try again.";
+              fbEl.classList.add("text-red-600");
+              return;
+            }
           }
-        } else {
+        }
+
+        if (!savedRemotely) {
           const comments = readLocal("comments", DEFAULT_COMMENTS);
           comments.unshift({
             id: "comment_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -1163,6 +1271,11 @@
       async function initDataLayer() {
         // Load cached local data first for <2s instant render & offline resilience
         loadAllFromLocal();
+
+        const hasKv = await fetchKvStore();
+        if (hasKv) {
+          setInterval(fetchKvStore, 6000);
+        }
 
         if (isFirebaseConfigured) {
           try {
@@ -1215,9 +1328,12 @@
             fsMod.onSnapshot(
               fsMod.collection(db, "photos"),
               (snap) => {
-                state.photos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                writeLocal("photos", state.photos);
-                renderPhotos();
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!state.kvActive || list.length > 0) {
+                  state.photos = list;
+                  writeLocal("photos", state.photos);
+                  renderPhotos();
+                }
               },
               (err) => console.warn("Photos snapshot error (using cache):", err)
             );
@@ -1225,9 +1341,12 @@
             fsMod.onSnapshot(
               fsMod.collection(db, "comments"),
               (snap) => {
-                state.comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                writeLocal("comments", state.comments);
-                applyTranslations();
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!state.kvActive || list.length > 0) {
+                  state.comments = list;
+                  writeLocal("comments", state.comments);
+                  applyTranslations();
+                }
               },
               (err) => console.warn("Comments snapshot error (using cache):", err)
             );
@@ -1235,16 +1354,19 @@
             fsMod.onSnapshot(
               fsMod.collection(db, "scans"),
               (snap) => {
-                state.scans = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-                writeLocal("scans", state.scans);
-                applyTranslations();
+                const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                if (!state.kvActive || list.length > 0) {
+                  state.scans = list;
+                  writeLocal("scans", state.scans);
+                  applyTranslations();
+                }
               },
               (err) => console.warn("Scans snapshot error (using cache):", err)
             );
           } catch (err) {
             console.warn("Firebase initialization fallback to local cache:", err);
           }
-        } else {
+        } else if (!hasKv) {
           if (syncChannel) {
             syncChannel.onmessage = () => loadAllFromLocal();
           }
@@ -1306,7 +1428,7 @@
       });
 
       // Boot
-      initDataLayer();
+      initDataPromise = initDataLayer();
     </script>
   </body>
 </html>
